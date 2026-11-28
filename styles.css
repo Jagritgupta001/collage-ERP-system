@@ -1,0 +1,210 @@
+/* ============================================================
+   Apex ERP — Professional Navy × White × Indigo Theme
+   ============================================================ */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+
+:root {
+  /* Page */
+  --bg-page:        #f0f4ff;      /* soft indigo-tinted white */
+  --bg-sidebar:     #0f172a;      /* deep navy */
+  --bg-header:      #0f172a;      /* same deep navy */
+  --bg-card:        #ffffff;
+  --bg-card-alt:    #f8faff;
+
+  /* Borders */
+  --border-light:   #e2e8f7;
+  --border-mid:     #cbd5e1;
+
+  /* Typography */
+  --text-heading:   #0f172a;      /* deep navy */
+  --text-body:      #334155;      /* slate-700 */
+  --text-muted:     #64748b;      /* slate-500 */
+  --text-faint:     #94a3b8;      /* slate-400 */
+
+  /* Accent — Indigo */
+  --accent:         #4f46e5;      /* indigo-600 */
+  --accent-light:   #818cf8;      /* indigo-400 */
+  --accent-bg:      #eef2ff;      /* indigo-50 */
+  --accent-border:  #c7d2fe;      /* indigo-200 */
+
+  /* Status */
+  --success:        #059669;
+  --warning:        #d97706;
+  --danger:         #dc2626;
+  --info:           #0284c7;
+}
+
+/* ---- Base ---- */
+* { box-sizing: border-box; }
+
+body {
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg-page);
+  color: var(--text-body);
+  overflow-x: hidden;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+/* ---- Cards ---- */
+.glass-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 0.875rem;
+  box-shadow: 0 1px 3px rgba(79,70,229,0.06), 0 4px 16px rgba(79,70,229,0.04);
+}
+
+.glass-panel-hover {
+  transition: box-shadow 0.2s ease, transform 0.18s ease, border-color 0.2s ease;
+}
+.glass-panel-hover:hover {
+  box-shadow: 0 4px 20px rgba(79,70,229,0.14);
+  border-color: var(--accent-border);
+  transform: translateY(-1px);
+}
+
+/* ---- Scrollbar ---- */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f0f4ff; }
+::-webkit-scrollbar-thumb { background: #c7d2fe; border-radius: 6px; }
+::-webkit-scrollbar-thumb:hover { background: #818cf8; }
+
+/* ---- Status Badges ---- */
+.badge-danger  { background:rgba(220,38,38,.10);  color:#dc2626; border:1px solid rgba(220,38,38,.25);  }
+.badge-warning { background:rgba(217,119,6,.10);   color:#d97706; border:1px solid rgba(217,119,6,.25);  }
+.badge-success { background:rgba(5,150,105,.10);   color:#059669; border:1px solid rgba(5,150,105,.25);  }
+.badge-info    { background:rgba(2,132,199,.10);   color:#0284c7; border:1px solid rgba(2,132,199,.25);  }
+
+/* ---- Pulse animation ---- */
+@keyframes pulse-red { 0%,100%{opacity:1} 50%{opacity:0.55} }
+.pulse-danger { animation: pulse-red 2s cubic-bezier(.4,0,.6,1) infinite; }
+
+/* ---- Upload dropzone ---- */
+.drag-active { border-color: var(--accent) !important; background: var(--accent-bg) !important; }
+
+/* ---- Sidebar nav ---- */
+.nav-tab {
+  border-left: 3px solid transparent;
+  transition: all 0.15s ease;
+  border-radius: 0 0.5rem 0.5rem 0;
+}
+.nav-tab.active {
+  background: rgba(99,102,241,0.18);
+  color: #c7d2fe;
+  border-left: 3px solid #818cf8;
+  font-weight: 600;
+}
+.nav-tab:not(.active):hover {
+  background: rgba(255,255,255,0.07);
+  color: #e2e8f0;
+}
+
+/* ---- Tables ---- */
+main table thead { background: var(--accent-bg); }
+main table th {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+main table td { color: var(--text-body); border-bottom: 1px solid var(--border-light); }
+main table tr:hover td { background: #f8faff; }
+
+/* ---- Section headings ---- */
+.section-title {
+  font-size: 0.7rem; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+/* ---- Accent Buttons ---- */
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+  border-radius: 0.6rem;
+  padding: 0.5rem 1.25rem;
+  font-weight: 600;
+  font-size: 0.8rem;
+  transition: background 0.15s;
+  border: none;
+  cursor: pointer;
+}
+.btn-primary:hover { background: #4338ca; }
+
+/* ---- Stat Cards ---- */
+.stat-card {
+  background: #fff;
+  border: 1px solid var(--border-light);
+  border-radius: 0.875rem;
+  padding: 1.25rem 1.5rem;
+  box-shadow: 0 1px 4px rgba(79,70,229,0.07);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+}
+
+/* ---- Login card ---- */
+#loginScreen .login-card {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  backdrop-filter: blur(16px);
+  border-radius: 1.25rem;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+}
+
+/* ---- Progress bars ---- */
+.progress-bar-track {
+  background: var(--accent-bg);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.progress-bar-fill {
+  background: linear-gradient(90deg, #4f46e5, #818cf8);
+  border-radius: 999px;
+  transition: width 0.6s ease;
+}
+
+/* ---- Fix for Select Dropdowns & Options (Cross-Platform & Windows Chromium) ---- */
+#allStudentSelect,
+#allStudentSelect option,
+#roleSelector option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+#allStudentSelect option {
+  padding: 8px 12px !important;
+  font-size: 12px;
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+#portalStudentDropdown option,
+#parentWardDropdown option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+  padding: 6px 10px;
+}
+
+/* Ensure all options in dark-styled selects have dark background and light text */
+select.text-white option {
+  background-color: #0f172a !important;
+  color: #f8fafc !important;
+}
+
+/* Ensure all options in light-styled selects have white background and dark text */
+select.text-slate-900 option,
+select.text-slate-800 option,
+select.text-slate-700 option,
+select.text-slate-600 option {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+

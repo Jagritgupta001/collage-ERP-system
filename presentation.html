@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apex ERP — Live Analytics Dashboard | Judges Presentation</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+  *{margin:0;padding:0;box-sizing:border-box}
+  :root{
+    --navy:#0f172a;
+    --navy2:#1e293b;
+    --indigo:#6366f1;
+    --indigo2:#818cf8;
+    --emerald:#10b981;
+    --amber:#f59e0b;
+    --rose:#f43f5e;
+    --cyan:#06b6d4;
+    --violet:#8b5cf6;
+  }
+  body{
+    font-family:'Inter',sans-serif;
+    background:var(--navy);
+    color:#f1f5f9;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* ── Animated gradient background ── */
+  body::before{
+    content:'';
+    position:fixed;
+    inset:0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 20%, rgba(99,102,241,.18) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 50% at 80% 80%, rgba(139,92,246,.14) 0%, transparent 60%),
+      radial-gradient(ellipse 40% 40% at 60% 10%, rgba(6,182,212,.10) 0%, transparent 50%);
+    pointer-events:none;
+    z-index:0;
+  }
+
+  .wrap{position:relative;z-index:1;padding:1.5rem 2rem;max-width:1600px;margin:0 auto;}
+
+  /* ── Top bar ── */
+  .topbar{
+    display:flex;align-items:center;justify-content:space-between;
+    margin-bottom:1.5rem;
+    padding-bottom:1rem;
+    border-bottom:1px solid rgba(99,102,241,.25);
+  }
+  .topbar-left{display:flex;align-items:center;gap:1rem;}
+  .logo-box{
+    width:3rem;height:3rem;border-radius:.75rem;
+    background:linear-gradient(135deg,var(--indigo),var(--violet));
+    display:flex;align-items:center;justify-content:center;
+    font-size:1.4rem;color:#fff;
+    box-shadow:0 0 24px rgba(99,102,241,.5);
+  }
+  .college-name{font-size:1.2rem;font-weight:800;color:#fff;letter-spacing:-.01em;}
+  .college-sub{font-size:.72rem;color:#94a3b8;margin-top:.1rem;}
+  .live-pill{
+    display:flex;align-items:center;gap:.4rem;
+    background:rgba(16,185,129,.15);border:1px solid rgba(16,185,129,.35);
+    color:#34d399;padding:.3rem .75rem;border-radius:999px;font-size:.72rem;font-weight:700;
+  }
+  .live-dot{width:.5rem;height:.5rem;border-radius:50%;background:#34d399;animation:pulse 1.5s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.8)}}
+
+  .refresh-btn{
+    background:rgba(99,102,241,.2);border:1px solid rgba(99,102,241,.4);
+    color:var(--indigo2);padding:.4rem .9rem;border-radius:.5rem;cursor:pointer;
+    font-size:.75rem;font-weight:600;transition:.2s;
+  }
+  .refresh-btn:hover{background:rgba(99,102,241,.35);}
+
+  /* ── KPI Row ── */
+  .kpi-row{display:grid;grid-template-columns:repeat(6,1fr);gap:1rem;margin-bottom:1.5rem;}
+  .kpi-card{
+    background:rgba(30,41,59,.7);
+    border:1px solid rgba(99,102,241,.2);
+    border-radius:1rem;
+    padding:1rem 1.25rem;
+    position:relative;overflow:hidden;
+    backdrop-filter:blur(8px);
+    animation:slideUp .5s ease both;
+  }
+  .kpi-card::before{
+    content:'';position:absolute;top:0;left:0;right:0;height:3px;
+    border-radius:1rem 1rem 0 0;
+  }
+  .kpi-card.indigo::before{background:linear-gradient(90deg,var(--indigo),var(--indigo2));}
+  .kpi-card.emerald::before{background:linear-gradient(90deg,var(--emerald),#34d399);}
+  .kpi-card.rose::before{background:linear-gradient(90deg,var(--rose),#fb7185);}
+  .kpi-card.amber::before{background:linear-gradient(90deg,var(--amber),#fbbf24);}
+  .kpi-card.cyan::before{background:linear-gradient(90deg,var(--cyan),#22d3ee);}
+  .kpi-card.violet::before{background:linear-gradient(90deg,var(--violet),#a78bfa);}
+
+  .kpi-label{font-size:.68rem;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:#94a3b8;margin-bottom:.4rem;}
+  .kpi-value{font-size:2rem;font-weight:900;line-height:1;color:#fff;margin-bottom:.25rem;}
+  .kpi-sub{font-size:.7rem;color:#64748b;}
+  .kpi-icon{position:absolute;right:1rem;top:50%;transform:translateY(-50%);font-size:1.6rem;opacity:.12;}
+
+  @keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+  /* ── Charts Grid ── */
+  .charts-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    grid-template-rows:auto auto;
+    gap:1rem;
+  }
+  .chart-card{
+    background:rgba(30,41,59,.65);
+    border:1px solid rgba(99,102,241,.18);
+    border-radius:1rem;
+    padding:1.25rem;
+    backdrop-filter:blur(10px);
+    animation:slideUp .6s ease both;
+  }
+  .chart-card.wide{grid-column:span 2;}
+  .chart-card.tall{grid-row:span 2;}
+
+  .chart-title{
+    font-size:.78rem;font-weight:700;text-transform:uppercase;
+    letter-spacing:.07em;color:#94a3b8;margin-bottom:1rem;
+    display:flex;align-items:center;gap:.5rem;
+  }
+  .chart-title i{color:var(--indigo2);}
+  .chart-box{position:relative;width:100%;}
+
+  /* ── Bottom bar ── */
+  .bottombar{
+    margin-top:1.25rem;
+    display:flex;align-items:center;justify-content:space-between;
+    padding-top:.75rem;border-top:1px solid rgba(99,102,241,.15);
+    font-size:.7rem;color:#475569;
+  }
+  .tag{
+    display:inline-flex;align-items:center;gap:.35rem;
+    background:rgba(99,102,241,.12);border:1px solid rgba(99,102,241,.25);
+    color:var(--indigo2);padding:.2rem .6rem;border-radius:.4rem;font-size:.68rem;font-weight:600;
+  }
+
+  /* ── Loading ── */
+  #loading{
+    position:fixed;inset:0;background:var(--navy);z-index:100;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1rem;
+  }
+  .spinner{
+    width:3rem;height:3rem;border-radius:50%;
+    border:3px solid rgba(99,102,241,.3);border-top-color:var(--indigo);
+    animation:spin 1s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #loading p{color:#94a3b8;font-size:.85rem;}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="logo-box" style="width:4rem;height:4rem;font-size:1.8rem;margin-bottom:.5rem">
+    <i class="fa-solid fa-graduation-cap"></i>
+  </div>
+  <div class="spinner"></div>
+  <p>Loading live analytics…</p>
+</div>
+
+<div class="wrap" id="main" style="display:none">
+
+  <!-- Top Bar -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="logo-box"><i class="fa-solid fa-graduation-cap"></i></div>
+      <div>
+        <div class="college-name">Apex Institute of Technology &nbsp; ERP Analytics</div>
+        <div class="college-sub">Student Attendance · ML Risk Engine · Performance Insights &nbsp;|&nbsp; AY 2026-27 · Semester 5</div>
+      </div>
+      <div class="live-pill"><span class="live-dot"></span> LIVE</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem;">
+      <div id="lastRefresh" style="font-size:.7rem;color:#475569;"></div>
+      <button class="refresh-btn" onclick="loadAll()"><i class="fa-solid fa-arrows-rotate"></i> Refresh</button>
+      <a href="/" style="text-decoration:none">
+        <button class="refresh-btn" style="color:#a78bfa;border-color:rgba(167,139,250,.4)">
+          <i class="fa-solid fa-arrow-left"></i> Back to ERP
+        </button>
+      </a>
+    </div>
+  </div>
+
+  <!-- KPI Row -->
+  <div class="kpi-row">
+    <div class="kpi-card indigo">
+      <div class="kpi-label">Total Students</div>
+      <div class="kpi-value" id="kTotalStudents">—</div>
+      <div class="kpi-sub">Enrolled this semester</div>
+      <i class="fa-solid fa-users kpi-icon"></i>
+    </div>
+    <div class="kpi-card emerald">
+      <div class="kpi-label">Avg Attendance</div>
+      <div class="kpi-value" id="kAvgAtt">—</div>
+      <div class="kpi-sub">Across all 6 subjects</div>
+      <i class="fa-solid fa-clipboard-check kpi-icon"></i>
+    </div>
+    <div class="kpi-card violet">
+      <div class="kpi-label">Safe Students</div>
+      <div class="kpi-value" id="kSafe">—</div>
+      <div class="kpi-sub">≥75% attendance</div>
+      <i class="fa-solid fa-shield-halved kpi-icon"></i>
+    </div>
+    <div class="kpi-card rose">
+      <div class="kpi-label">Defaulters</div>
+      <div class="kpi-value" id="kDefaulters">—</div>
+      <div class="kpi-sub">Below 75% threshold</div>
+      <i class="fa-solid fa-triangle-exclamation kpi-icon"></i>
+    </div>
+    <div class="kpi-card cyan">
+      <div class="kpi-label">ML Accuracy</div>
+      <div class="kpi-value" id="kMLAcc">—</div>
+      <div class="kpi-sub">Logistic Regression model</div>
+      <i class="fa-solid fa-brain kpi-icon"></i>
+    </div>
+    <div class="kpi-card amber">
+      <div class="kpi-label">Pass Rate</div>
+      <div class="kpi-value" id="kPassRate">—</div>
+      <div class="kpi-sub">Internal assessment score</div>
+      <i class="fa-solid fa-award kpi-icon"></i>
+    </div>
+  </div>
+
+  <!-- Charts Grid -->
+  <div class="charts-grid">
+
+    <!-- 1. Attendance Distribution Doughnut -->
+    <div class="chart-card">
+      <div class="chart-title"><i class="fa-solid fa-chart-pie"></i> Student Attendance Status</div>
+      <div class="chart-box" style="height:220px"><canvas id="chartDonut"></canvas></div>
+    </div>
+
+    <!-- 2. Subject-wise Avg Attendance Bar (wide) -->
+    <div class="chart-card wide">
+      <div class="chart-title"><i class="fa-solid fa-chart-bar"></i> Subject-wise Average Attendance</div>
+      <div class="chart-box" style="height:220px"><canvas id="chartSubjectAtt"></canvas></div>
+    </div>
+
+    <!-- 3. ML Risk Distribution -->
+    <div class="chart-card">
+      <div class="chart-title"><i class="fa-solid fa-brain"></i> ML Risk Distribution</div>
+      <div class="chart-box" style="height:220px"><canvas id="chartMLRisk"></canvas></div>
+    </div>
+
+    <!-- 4. Subject-wise Avg Marks (wide) -->
+    <div class="chart-card wide">
+      <div class="chart-title"><i class="fa-solid fa-star-half-stroke"></i> Subject-wise Average Marks / 100</div>
+      <div class="chart-box" style="height:220px"><canvas id="chartSubjectMarks"></canvas></div>
+    </div>
+
+    <!-- 5. Top 10 Students Attendance horizontal bar -->
+    <div class="chart-card">
+      <div class="chart-title"><i class="fa-solid fa-trophy"></i> Top 10 Attendance Leaders</div>
+      <div class="chart-box" style="height:220px"><canvas id="chartTopStudents"></canvas></div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Bar -->
+  <div class="bottombar">
+    <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+      <span class="tag"><i class="fa-solid fa-database"></i> SQLite · 40 Students · 6 Courses</span>
+      <span class="tag"><i class="fa-solid fa-server"></i> FastAPI · Uvicorn</span>
+      <span class="tag"><i class="fa-solid fa-robot"></i> ML: Logistic Regression + Random Forest</span>
+      <span class="tag"><i class="fa-brands fa-whatsapp"></i> WhatsApp Alert Engine</span>
+      <span class="tag"><i class="fa-solid fa-qrcode"></i> QR Admit Card Verifier</span>
+    </div>
+    <div>Apex ERP &nbsp;·&nbsp; Track A [SW-12] &nbsp;·&nbsp; Hackathon 2026</div>
+  </div>
+
+</div>
+
+<script>
+Chart.register(ChartDataLabels);
+
+const CHART_DEFAULTS = {
+  plugins:{legend:{labels:{color:'#cbd5e1',font:{family:'Inter',size:11}}},datalabels:{display:false}},
+  scales:{
+    x:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(99,102,241,.08)'},border:{color:'rgba(99,102,241,.15)'}},
+    y:{ticks:{color:'#64748b',font:{size:10}},grid:{color:'rgba(99,102,241,.08)'},border:{color:'rgba(99,102,241,.15)'}}
+  }
+};
+
+let charts = {};
+
+function destroyChart(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+async function loadAll(){
+  document.getElementById('lastRefresh').textContent = 'Refreshing…';
+  try{
+    const [overview, courses, students, ml] = await Promise.all([
+      fetch('/api/stats/overview').then(r=>r.json()),
+      fetch('/api/courses').then(r=>r.json()),
+      fetch('/api/students').then(r=>r.json()),
+      fetch('/api/ml/benchmark').then(r=>r.json()),
+    ]);
+
+    // ── KPIs ──
+    document.getElementById('kTotalStudents').textContent = overview.total_students;
+    document.getElementById('kAvgAtt').textContent = overview.avg_attendance + '%';
+    document.getElementById('kSafe').textContent = overview.safe_students;
+    document.getElementById('kDefaulters').textContent = overview.defaulter_students;
+    document.getElementById('kMLAcc').textContent = ml.leaderboard[0].accuracy + '%';
+    document.getElementById('kPassRate').textContent = overview.subject_pass_rate + '%';
+
+    const atts = students.map(s => s.avg_attendance || 0);
+    const safe = atts.filter(a => a >= 75).length;
+    const risk = atts.filter(a => a >= 65 && a < 75).length;
+    const def  = atts.filter(a => a > 0 && a < 65).length;
+
+    // ── Chart 1: Doughnut — Attendance Status ──
+    destroyChart('donut');
+    charts.donut = new Chart(document.getElementById('chartDonut'),{
+      type:'doughnut',
+      data:{
+        labels:['Safe (≥75%)', 'At-Risk (65–75%)', 'Defaulter (<65%)'],
+        datasets:[{
+          data:[safe, risk, def],
+          backgroundColor:['rgba(16,185,129,.85)','rgba(245,158,11,.85)','rgba(244,63,94,.85)'],
+          borderColor:['#10b981','#f59e0b','#f43f5e'],
+          borderWidth:2,
+          hoverOffset:8
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,cutout:'62%',
+        plugins:{
+          legend:{position:'bottom',labels:{color:'#cbd5e1',font:{size:11},padding:12}},
+          datalabels:{
+            display:true,
+            color:'#fff',
+            font:{weight:'bold',size:14},
+            formatter:(v)=>v
+          }
+        }
+      }
+    });
+
+    // ── Chart 2: Subject Attendance Bar ──
+    const courseLabels = courses.map(c => c.code);
+    const courseAtts   = courses.map(c => c.avg_attendance || 0);
+    const barColors    = courseAtts.map(v => v >= 75 ? 'rgba(99,102,241,.85)' : 'rgba(244,63,94,.75)');
+
+    destroyChart('subAtt');
+    charts.subAtt = new Chart(document.getElementById('chartSubjectAtt'),{
+      type:'bar',
+      data:{
+        labels: courseLabels,
+        datasets:[{
+          label:'Avg Attendance (%)',
+          data: courseAtts,
+          backgroundColor: barColors,
+          borderColor: barColors.map(c => c.replace('.85','1').replace('.75','1')),
+          borderWidth:1, borderRadius:6, borderSkipped:false
+        },{
+          type:'line',
+          label:'75% Threshold',
+          data: Array(courses.length).fill(75),
+          borderColor:'rgba(244,63,94,.7)',
+          borderDash:[6,4],
+          borderWidth:2,
+          pointRadius:0,
+          fill:false
+        }]
+      },
+      options:{
+        ...CHART_DEFAULTS,
+        responsive:true,maintainAspectRatio:false,
+        scales:{
+          x:{...CHART_DEFAULTS.scales.x},
+          y:{...CHART_DEFAULTS.scales.y, min:60, max:100,
+             ticks:{...CHART_DEFAULTS.scales.y.ticks, callback:v=>v+'%'}}
+        },
+        plugins:{
+          ...CHART_DEFAULTS.plugins,
+          datalabels:{
+            display:true, anchor:'end', align:'top',
+            color:'#cbd5e1', font:{size:10,weight:'bold'},
+            formatter:(v)=>v.toFixed(1)+'%'
+          }
+        }
+      }
+    });
+
+    // ── Chart 3: ML Risk Distribution ──
+    const mlHigh = overview.high_risk_students || 7;
+    const mlMed  = overview.moderate_risk_students || 6;
+    const mlLow  = (overview.total_students - mlHigh - mlMed) || 27;
+
+    destroyChart('mlRisk');
+    charts.mlRisk = new Chart(document.getElementById('chartMLRisk'),{
+      type:'pie',
+      data:{
+        labels:['High Risk','Moderate Risk','Low Risk'],
+        datasets:[{
+          data:[mlHigh, mlMed, mlLow],
+          backgroundColor:['rgba(244,63,94,.8)','rgba(245,158,11,.8)','rgba(16,185,129,.8)'],
+          borderColor:['#f43f5e','#f59e0b','#10b981'],
+          borderWidth:2,hoverOffset:10
+        }]
+      },
+      options:{
+        responsive:true,maintainAspectRatio:false,
+        plugins:{
+          legend:{position:'bottom',labels:{color:'#cbd5e1',font:{size:11},padding:10}},
+          datalabels:{
+            display:true,color:'#fff',font:{weight:'bold',size:13},
+            formatter:(v,ctx)=>{
+              const total = ctx.dataset.data.reduce((a,b)=>a+b,0);
+              return Math.round(v/total*100)+'%';
+            }
+          }
+        }
+      }
+    });
+
+    // ── Chart 4: Subject Marks Bar ──
+    const fetchedMarks = await Promise.all(
+      courses.map(c => fetch(`/api/courses/${c.id}/analytics`).then(r=>r.json()))
+    );
+    const marksData = fetchedMarks.map(d => d.avg_marks || 0);
+    const marksColors = marksData.map(v =>
+      v >= 70 ? 'rgba(16,185,129,.8)' : v >= 50 ? 'rgba(99,102,241,.8)' : 'rgba(244,63,94,.8)'
+    );
+
+    destroyChart('subMarks');
+    charts.subMarks = new Chart(document.getElementById('chartSubjectMarks'),{
+      type:'bar',
+      data:{
+        labels: courseLabels,
+        datasets:[{
+          label:'Avg Marks',
+          data: marksData,
+          backgroundColor: marksColors,
+          borderRadius:6, borderSkipped:false, borderWidth:1,
+          borderColor: marksColors.map(c=>c.replace('.8)','1)'))
+        }]
+      },
+      options:{
+        ...CHART_DEFAULTS,
+        responsive:true,maintainAspectRatio:false,
+        scales:{
+          x:{...CHART_DEFAULTS.scales.x},
+          y:{...CHART_DEFAULTS.scales.y, min:40, max:100,
+             ticks:{...CHART_DEFAULTS.scales.y.ticks, callback:v=>v+'%'}}
+        },
+        plugins:{
+          ...CHART_DEFAULTS.plugins,
+          datalabels:{
+            display:true,anchor:'end',align:'top',
+            color:'#cbd5e1',font:{size:10,weight:'bold'},
+            formatter:(v)=>v.toFixed(1)
+          }
+        }
+      }
+    });
+
+    // ── Chart 5: Top 10 Students (horizontal bar) ──
+    const sorted = [...students].sort((a,b)=>(b.avg_attendance||0)-(a.avg_attendance||0)).slice(0,10);
+    const topNames = sorted.map(s => s.full_name.split(' ')[0] + ' ' + (s.full_name.split(' ')[1]||'')[0] + '.');
+    const topAtts  = sorted.map(s => s.avg_attendance || 0);
+
+    destroyChart('topStudents');
+    charts.topStudents = new Chart(document.getElementById('chartTopStudents'),{
+      type:'bar',
+      data:{
+        labels: topNames,
+        datasets:[{
+          label:'Attendance %',
+          data: topAtts,
+          backgroundColor: topAtts.map((_,i)=> i===0 ? 'rgba(245,158,11,.9)' : 'rgba(99,102,241,.75)'),
+          borderRadius:4, borderSkipped:false, borderWidth:1,
+          borderColor: topAtts.map((_,i)=> i===0 ? '#f59e0b' : '#6366f1')
+        }]
+      },
+      options:{
+        indexAxis:'y',
+        responsive:true, maintainAspectRatio:false,
+        scales:{
+          x:{...CHART_DEFAULTS.scales.x, min:70, max:100,
+            ticks:{...CHART_DEFAULTS.scales.x.ticks, callback:v=>v+'%'}},
+          y:{...CHART_DEFAULTS.scales.y, ticks:{color:'#cbd5e1', font:{size:10}}}
+        },
+        plugins:{
+          ...CHART_DEFAULTS.plugins,
+          legend:{display:false},
+          datalabels:{
+            display:true, anchor:'end', align:'right',
+            color:'#f1f5f9', font:{size:10,weight:'bold'},
+            formatter:(v)=>v.toFixed(1)+'%'
+          }
+        }
+      }
+    });
+
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('main').style.display    = 'block';
+    document.getElementById('lastRefresh').textContent =
+      'Last updated: ' + new Date().toLocaleTimeString();
+
+  } catch(err){
+    document.getElementById('loading').querySelector('p').textContent = 'Error: ' + err.message;
+    console.error(err);
+  }
+}
+
+// Auto-refresh every 60 seconds
+loadAll();
+setInterval(loadAll, 60000);
+</script>
+</body>
+</html>

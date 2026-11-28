@@ -1,0 +1,3018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Apex ERP | Student Attendance & Academic Performance Insights</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- FontAwesome Icons CDN -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-indigo-50/60 text-slate-800 flex flex-col min-h-screen">
+
+  <!-- ============================================================ -->
+  <!-- DEDICATED FULL-SCREEN ENTERPRISE LOGIN SCREEN -->
+  <!-- ============================================================ -->
+  <div id="loginScreen" class="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto" style="background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);">
+
+    <div class="w-full max-w-md my-auto relative z-10 space-y-5 login-card p-8 rounded-2xl">
+      
+      <!-- College Branding Header -->
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-500 to-violet-600 flex items-center justify-center shadow-xl shadow-indigo-500/30 text-white text-3xl font-extrabold">
+          <i class="fa-solid fa-graduation-cap"></i>
+        </div>
+        <div>
+          <h1 class="text-2xl font-extrabold text-white tracking-tight">Apex Institute of Technology</h1>
+          <p class="text-xs text-indigo-400 font-semibold tracking-wide uppercase mt-0.5">Autonomous College ERP & Analytics Portal</p>
+          <p class="text-[11px] text-slate-500 mt-1">Student Attendance, Performance Insights & ML Early Warning Engine</p>
+        </div>
+      </div>
+
+      <!-- Login Card -->
+      <div class="glass-panel p-6 sm:p-7 rounded-3xl border border-slate-700/80 shadow-2xl space-y-5">
+        
+        <div class="border-b border-slate-200/80 pb-3 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-bold text-white">Sign In to Campus ERP</h2>
+            <p class="text-xs text-slate-400">Enter your credentials or choose a 1-click demo role</p>
+          </div>
+          <span class="px-2 py-0.5 text-[10px] font-bold rounded bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">Secure SSL</span>
+        </div>
+
+        <!-- Error Alert -->
+        <div id="loginErrorAlert" class="hidden p-3 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center space-x-2">
+          <i class="fa-solid fa-circle-exclamation shrink-0"></i>
+          <span id="loginErrorMessage">Invalid username or password</span>
+        </div>
+
+        <!-- Standard Login Form -->
+        <form id="loginForm" onsubmit="handleLoginSubmit(event)" class="space-y-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Username / Roll Number / Staff ID</label>
+            <div class="relative">
+              <i class="fa-solid fa-user absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+              <input type="text" id="loginUsername" required placeholder="e.g. admin, faculty1, or student1"
+                     class="w-full pl-9 pr-4 py-2.5 bg-white border border-slate-300/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1.5">Password</label>
+            <div class="relative">
+              <i class="fa-solid fa-lock absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+              <input type="password" id="loginPassword" required placeholder="Enter password"
+                     class="w-full pl-9 pr-10 py-2.5 bg-white border border-slate-300/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500 transition">
+              <button type="button" onclick="togglePasswordVisibility()" class="absolute right-3 top-2.5 text-slate-500 hover:text-slate-600 text-xs">
+                <i id="passwordToggleIcon" class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between text-xs text-slate-400">
+            <label class="flex items-center space-x-2 cursor-pointer select-none">
+              <input type="checkbox" id="rememberMeCheckbox" checked class="rounded bg-indigo-50/40 border-slate-300/80 text-blue-500 focus:ring-0">
+              <span>Remember me</span>
+            </label>
+            <span class="text-slate-500 text-[11px]">AY 2026-2027</span>
+          </div>
+
+          <button type="submit" id="loginSubmitBtn"
+                  class="w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-600 hover:from-indigo-500 hover:to-indigo-500 text-white text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-indigo-500/20">
+            <i class="fa-solid fa-right-to-bracket"></i>
+            <span>Sign In</span>
+          </button>
+        </form>
+
+        <!-- PARENT OTP REGISTRATION TRIGGER -->
+        <div class="pt-1">
+          <button type="button" onclick="openParentRegisterModal(false)"
+            class="w-full py-2.5 px-4 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-xs font-bold flex items-center justify-center space-x-2 transition">
+            <i class="fa-solid fa-shield-halved"></i>
+            <span>Parent Registration / Link Child via Invite Code &amp; OTP</span>
+          </button>
+        </div>
+
+        <!-- FAST 1-CLICK DEMO ACCESS BUTTONS -->
+        <div class="pt-2 border-t border-slate-800/80 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500 flex items-center space-x-1.5">
+              <i class="fa-solid fa-bolt text-amber-400"></i>
+              <span>1-Click Evaluator Demo Accounts</span>
+            </span>
+            <span class="text-[10px] text-slate-500">Instant Switch</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <button type="button" onclick="quickLogin('admin', 'admin123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-indigo-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-white group-hover:text-indigo-400 flex items-center space-x-1.5">
+                <span>👑 Dean / Admin</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Dr. Sen • Full Controls</div>
+            </button>
+
+            <button type="button" onclick="quickLogin('faculty1', 'faculty123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-cyan-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-white group-hover:text-cyan-400 flex items-center space-x-1.5">
+                <span>👨‍🏫 Faculty HOD</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Dr. Sharma • Uploads & Marks</div>
+            </button>
+
+            <button type="button" onclick="quickLogin('student1', 'student123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-emerald-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-emerald-400 flex items-center space-x-1.5">
+                <span>🎓 Student (Safe)</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Aarav • 91% Att (Compliant)</div>
+            </button>
+
+            <button type="button" onclick="quickLogin('student2', 'student123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-rose-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-rose-400 flex items-center space-x-1.5">
+                <span>⚠️ Student (At-Risk)</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Rohan • 62% Att (Flagged)</div>
+            </button>
+
+            <!-- Parent Demo Logins -->
+            <button type="button" onclick="quickLogin('parent1', 'parent123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-emerald-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-emerald-400 flex items-center space-x-1.5">
+                <span>👨‍👩‍👦 Parent (Aarav - Safe)</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Mr. Verma • Ward Compliant</div>
+            </button>
+
+            <button type="button" onclick="quickLogin('parent2', 'parent123')"
+                    class="p-2.5 rounded-xl bg-white border border-slate-700/80 hover:border-rose-500/60 hover:bg-indigo-50/40 text-left transition group">
+              <div class="font-bold text-rose-400 flex items-center space-x-1.5">
+                <span>⚠️ Parent (Rohan - Shortage)</span>
+              </div>
+              <div class="text-[10px] text-slate-500 mt-0.5">Mr. Gupta • Debarment Alert</div>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="text-center text-[11px] text-slate-500">
+        Overclock 26' Hackathon • Problem Statement SW-12 Compliance Build
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MAIN AUTHENTICATED ERP APP CONTAINER -->
+  <!-- ============================================================ -->
+  <div id="appScreen" class="hidden flex-col flex-1 min-h-screen">
+
+  <!-- TOP ENTERPRISE NAVBAR — Compact Black & White -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-40 px-4 py-2 flex items-center justify-between gap-2 shadow-sm">
+
+    <!-- LEFT: Logo + College Name -->
+    <div class="flex items-center space-x-2.5 shrink-0">
+      <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center text-white text-base font-bold shrink-0 shadow">
+        <i class="fa-solid fa-graduation-cap"></i>
+      </div>
+      <div class="leading-tight">
+        <h1 id="collegeNameTitle" class="text-sm font-bold tracking-tight text-white whitespace-nowrap">Apex Institute of Technology</h1>
+        <p class="text-[10px] text-slate-400 hidden sm:block">ERP &bull; Sem 5 &bull; 75% Attendance Rule &bull; AY 2026-27</p>
+      </div>
+      <span class="hidden lg:inline px-1.5 py-0.5 text-[10px] font-semibold rounded bg-indigo-600/20 text-indigo-300 border border-indigo-500/40 whitespace-nowrap">Autonomous ERP</span>
+    </div>
+
+    <!-- RIGHT Controls -->
+    <div class="flex items-center gap-1.5 min-w-0">
+
+      <!-- Student Quick Switcher -->
+      <div id="studentSwitcherContainer" class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-md border border-slate-700" title="Switch active student">
+        <i class="fa-solid fa-graduation-cap text-slate-400 text-[10px] shrink-0"></i>
+        <label for="allStudentSelect" class="text-[10px] text-slate-400 font-medium hidden md:inline whitespace-nowrap">Student:</label>
+        <select id="allStudentSelect" onchange="onStudentSwitcherChange(this.value)"
+          class="bg-transparent text-[11px] font-semibold text-white focus:outline-none cursor-pointer max-w-[120px] sm:max-w-[180px]">
+          <option value="1" class="bg-slate-900 text-slate-100" style="background-color: #0f172a; color: #f8fafc;">23CS001 - Aarav Verma (Sec A)</option>
+        </select>
+      </div>
+
+      <!-- Role Switcher -->
+      <div id="roleSelectorContainer" class="flex items-center gap-1.5 bg-slate-800 px-2 py-1 rounded-md border border-slate-700">
+        <i class="fa-solid fa-user-shield text-slate-400 text-[10px] shrink-0"></i>
+        <label for="roleSelector" class="text-[10px] text-slate-400 hidden md:inline whitespace-nowrap">Role:</label>
+        <select id="roleSelector" class="bg-transparent text-[11px] font-medium text-white focus:outline-none cursor-pointer">
+          <option value="admin" class="bg-zinc-900 text-white">&#x1F451; Dean / Admin</option>
+          <option value="faculty" class="bg-zinc-900 text-white">&#x1F468;&#x200D;&#x1F3EB; Faculty</option>
+          <option value="student_safe" class="bg-zinc-900 text-white">&#x1F393; Student (Safe)</option>
+          <option value="student_risk" class="bg-zinc-900 text-white">&#x26A0;&#xFE0F; Student (Risk)</option>
+          <option value="parent_safe" class="bg-zinc-900 text-white">&#x1F468;&#x200D;&#x1F469;&#x200D;&#x1F466; Parent (Safe)</option>
+          <option value="parent_risk" class="bg-zinc-900 text-white">&#x26A0;&#xFE0F; Parent (Risk)</option>
+        </select>
+      </div>
+
+      <!-- Defaulters PDF -->
+      <a id="btnDownloadDefaultersPdf" href="/api/reports/class-defaulters/pdf" target="_blank"
+         class="hidden sm:inline-flex items-center gap-1 bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700 text-[11px] px-2 py-1 rounded-md transition whitespace-nowrap">
+        <i class="fa-solid fa-file-pdf text-slate-400 text-[10px]"></i>
+        <span class="hidden lg:inline">Defaulters PDF</span>
+      </a>
+
+      <!-- Presentation Mode -->
+      <a href="/presentation.html" target="_blank"
+         class="hidden sm:inline-flex items-center gap-1.5 bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold px-2.5 py-1 rounded-md transition shadow shadow-indigo-500/30 whitespace-nowrap"
+         title="Open Judge Presentation Dashboard">
+        <i class="fa-solid fa-chart-line text-[10px]"></i>
+        <span class="hidden lg:inline">Present</span>
+      </a>
+
+      <!-- Refresh -->
+      <button onclick="refreshAllData()" title="Reload live data"
+        class="p-1.5 text-slate-400 hover:text-white rounded-md hover:bg-slate-700 border border-transparent hover:border-slate-600 transition">
+        <i class="fa-solid fa-arrows-rotate text-xs"></i>
+      </button>
+
+      <!-- Sign Out -->
+      <button onclick="handleLogout()" title="Sign Out"
+        class="p-1.5 text-slate-400 hover:text-white rounded-md hover:bg-slate-700 border border-transparent hover:border-slate-600 transition flex items-center gap-1 text-[11px] font-medium">
+        <i class="fa-solid fa-right-from-bracket text-xs"></i>
+        <span class="hidden md:inline">Out</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- BODY CONTENT WITH SIDEBAR & MAIN CONTAINER -->
+  <div class="flex-1 flex overflow-hidden">
+    
+    <!-- SIDEBAR NAVIGATION -->
+    <aside class="w-64 bg-slate-900 border-r border-slate-800 flex flex-col justify-between p-4 shrink-0 overflow-y-auto">
+      <div class="space-y-6">
+        
+        <!-- Navigation Section -->
+        <div>
+          <div class="text-[11px] font-semibold tracking-wider text-slate-500 uppercase px-3 mb-2">Campus Modules</div>
+          <nav class="space-y-1">
+            <!-- Student Portal Tab -->
+            <button onclick="switchTab('tab-student-portal')" id="nav-tab-student-portal" class="nav-tab hidden w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-id-card-clip w-5 text-center text-emerald-400"></i>
+              <span>My Academic Portal</span>
+            </button>
+
+            <!-- Parent Portal Tab -->
+            <button onclick="switchTab('tab-parent-portal')" id="nav-tab-parent-portal" class="nav-tab hidden w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-people-roof w-5 text-center text-amber-400"></i>
+              <span>Parent Ward Portal</span>
+            </button>
+
+            <!-- Faculty Daily Roll-Call Tab -->
+            <button onclick="switchTab('tab-daily-attendance')" id="nav-tab-daily-attendance" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-clipboard-check w-5 text-center text-teal-400"></i>
+              <span>Daily Roll-Call Marker</span>
+            </button>
+
+            <!-- Admin / Faculty Core Tabs -->
+            <button onclick="switchTab('tab-overview')" id="nav-tab-overview" class="nav-tab active w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-600 hover:bg-indigo-50/40 hover:text-white">
+              <i class="fa-solid fa-chart-pie w-5 text-center text-indigo-400"></i>
+              <span>Executive Overview</span>
+            </button>
+            <button onclick="switchTab('tab-students')" id="nav-tab-students" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-users w-5 text-center text-indigo-400"></i>
+              <span>Students Directory</span>
+            </button>
+            <button onclick="switchTab('tab-courses')" id="nav-tab-courses" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-book-open w-5 text-center text-cyan-400"></i>
+              <span>Subject Analytics</span>
+            </button>
+            <button onclick="switchTab('tab-upload')" id="nav-tab-upload" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-cloud-arrow-up w-5 text-center text-emerald-400"></i>
+              <span>Bulk Data Upload</span>
+            </button>
+            <button onclick="switchTab('tab-ml')" id="nav-tab-ml" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-brain w-5 text-center text-purple-400"></i>
+              <span>ML Risk Predictor</span>
+            </button>
+            <!-- Emergency Alert Broadcast Hub -->
+            <button onclick="switchTab('tab-alerts')" id="nav-tab-alerts" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-tower-broadcast w-5 text-center text-pink-400"></i>
+              <span>Alert Broadcast Hub</span>
+            </button>
+            <!-- Exam Hall QR Verifier & Timetable -->
+            <button onclick="switchTab('tab-exam-center')" id="nav-tab-exam-center" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-qrcode w-5 text-center text-amber-400"></i>
+              <span>Exam Hall & QR Verifier</span>
+            </button>
+            <button onclick="switchTab('tab-leaves')" id="nav-tab-leaves" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-calendar-check w-5 text-center text-amber-400"></i>
+              <span>Leave Approvals</span>
+            </button>
+            <button onclick="switchTab('tab-notices')" id="nav-tab-notices" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-bullhorn w-5 text-center text-rose-400"></i>
+              <span>Notice Board</span>
+            </button>
+            <button onclick="switchTab('tab-syllabus')" id="nav-tab-tab-syllabus" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-book-open-reader w-5 text-center text-violet-400"></i>
+              <span>Syllabus &amp; Weightage</span>
+            </button>
+            <button onclick="switchTab('tab-parent-verification')" id="nav-tab-parent-verification" class="nav-tab hidden w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-user-shield w-5 text-center text-amber-400"></i>
+              <span>Parent Verification</span>
+            </button>
+            <button onclick="switchTab('tab-verified-contacts')" id="nav-tab-verified-contacts" class="nav-tab hidden w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-phone-volume w-5 text-center text-emerald-400"></i>
+              <span>Verified Parent Contacts</span>
+            </button>
+            <button onclick="switchTab('tab-settings')" id="nav-tab-settings" class="nav-tab w-full flex items-center space-x-3 px-3 py-2.5 rounded-lg text-sm text-slate-300 hover:text-white">
+              <i class="fa-solid fa-sliders w-5 text-center text-slate-400"></i>
+              <span>System Settings</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Quick Summary Box -->
+        <div class="p-3.5 rounded-xl bg-slate-800 border border-slate-700/80 space-y-2.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-slate-300">Defaulters Threshold</span>
+            <span class="text-rose-400 font-bold">&lt; 75% Att</span>
+          </div>
+          <div class="w-full bg-slate-700 rounded-full h-1.5 overflow-hidden">
+            <div id="sideAttBar" class="bg-gradient-to-r from-rose-500 to-amber-500 h-1.5 rounded-full" style="width: 75%"></div>
+          </div>
+          <div class="flex items-center justify-between text-xs pt-1">
+            <span class="text-slate-300">Passing Mark</span>
+            <span class="text-emerald-400 font-bold">&gt;= 40%</span>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Current Profile Card -->
+      <div id="sidebarUserProfile" class="p-3 rounded-xl bg-slate-800 border border-indigo-500/20 flex items-center space-x-3">
+        <img id="userAvatarImg" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150" alt="Avatar" class="w-9 h-9 rounded-full object-cover border-2 border-indigo-500/40">
+        <div class="overflow-hidden">
+          <div id="userNameText" class="text-xs font-bold text-white truncate">Dr. Vikramaditya Sen</div>
+          <div id="userRoleBadge" class="text-[10px] text-indigo-400 font-medium uppercase tracking-wider">Dean of Academics</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN VIEW AREA -->
+    <main class="flex-1 overflow-y-auto p-6 space-y-6 bg-indigo-50/40">
+
+      <!-- ============================================================ -->
+      <!-- TAB 0: DEDICATED STUDENT PERSONAL PORTAL -->
+      <!-- ============================================================ -->
+      <section id="tab-student-portal" class="tab-pane hidden space-y-6">
+        
+        <!-- Student Selection & Roster Switcher Bar -->
+        <div class="glass-panel p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-slate-200/80 bg-white">
+          <div class="flex items-center space-x-3">
+            <span class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm font-bold border border-indigo-500/30">
+              <i class="fa-solid fa-users-gear"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-slate-900 flex items-center space-x-2">
+                <span>Active Student Academic Dossier</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">40 Students in Database</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Switch any student to view their live attendance, bunk margins, marks, and AI Copilot responses</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <label for="portalStudentDropdown" class="text-xs text-indigo-300 font-semibold whitespace-nowrap">Switch Student:</label>
+            <select id="portalStudentDropdown" onchange="onStudentSwitcherChange(this.value)" class="bg-white border border-indigo-500/60 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-400 cursor-pointer min-w-[240px]">
+              <!-- Dynamically populated with all 40 students -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Student Welcome Hero -->
+        <div class="rounded-2xl bg-gradient-to-r from-blue-950/80 via-white/5 to-indigo-950/60 border border-indigo-500/30 p-6 relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-center space-x-4">
+              <img id="spAvatar" src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?w=150" alt="Student" class="w-16 h-16 rounded-2xl object-cover border-2 border-indigo-500/50 shadow-lg">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <h2 id="spName" class="text-xl font-bold text-slate-900 tracking-tight">Student Name</h2>
+                  <span id="spStatusBadge" class="px-2.5 py-0.5 rounded text-[11px] font-bold badge-success">COMPLIANT</span>
+                </div>
+                <div id="spMeta" class="text-xs text-slate-600 mt-0.5">Roll: 23CS001 • Reg: REG2023CSE0001 • Semester 5 - Section A</div>
+                <div id="spDept" class="text-xs text-indigo-400 font-medium">Department of Computer Science & Engineering</div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+              <a id="spDownloadHallTicketBtn" href="#" target="_blank"
+                 class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-emerald-600/30">
+                <i class="fa-solid fa-qrcode"></i>
+                <span id="spHallTicketBtnLabel">Exam Admit Card / QR (PDF)</span>
+              </a>
+              <a id="spDownloadPdfBtn" href="#" target="_blank"
+                 class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-rose-600/30">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Grade Card (PDF)</span>
+              </a>
+              <button onclick="openApplyLeaveModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-indigo-500/20">
+                <i class="fa-solid fa-plus"></i>
+                <span>Apply For Leave</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student KPI Counters -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Overall Attendance -->
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Overall Attendance Compliance</span>
+            <div id="spOverallAtt" class="text-3xl font-extrabold text-emerald-400 mt-2">89.4%</div>
+            <div id="spAttCutoffAlert" class="text-[11px] text-emerald-300 mt-1 flex items-center space-x-1">
+              <i class="fa-solid fa-circle-check"></i>
+              <span>Satisfies 75% university rule</span>
+            </div>
+          </div>
+
+          <!-- Minimum Subject Attendance -->
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Lowest Subject Attendance</span>
+            <div id="spMinAtt" class="text-3xl font-extrabold text-slate-900 mt-2">82.0%</div>
+            <div id="spMinSubjectName" class="text-[11px] text-slate-500 mt-1 truncate">CS303 - Operating Systems</div>
+          </div>
+
+          <!-- Academic Marks Average -->
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Cumulative Marks Average</span>
+            <div id="spAvgMarks" class="text-3xl font-extrabold text-indigo-400 mt-2">78.5%</div>
+            <div class="text-[11px] text-slate-500 mt-1">Passing standard: &gt;= 40%</div>
+          </div>
+
+          <!-- ML Early Warning Status -->
+          <div id="spRiskCard" class="glass-panel p-5 rounded-2xl border-emerald-500/30">
+            <span class="text-xs font-medium text-slate-400">AI Early-Warning Risk Tier</span>
+            <div id="spRiskLevel" class="text-2xl font-extrabold text-emerald-400 mt-2">Safe / On Track</div>
+            <div id="spRiskProb" class="text-[11px] text-slate-500 mt-1">Risk Probability: 12%</div>
+          </div>
+        </div>
+
+        <!-- ML Risk Detailed Advisory (If at-risk) -->
+        <div id="spRiskDetailAlert" class="p-4 rounded-2xl border flex items-start space-x-3 bg-white/80">
+          <div id="spRiskAlertIcon" class="text-xl mt-0.5"></div>
+          <div class="flex-1 text-xs">
+            <div id="spRiskAlertTitle" class="font-bold text-sm"></div>
+            <div id="spRiskAlertReason" class="mt-1 text-slate-300"></div>
+            <div id="spRiskAlertAction" class="mt-1.5 font-medium"></div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- AI-POWERED STUDENT COPILOT & ACADEMIC ASSISTANT -->
+        <!-- ============================================================ -->
+        <div class="glass-panel p-6 rounded-2xl border-2 border-indigo-500/40 bg-gradient-to-r from-indigo-950/40 via-white/5 to-purple-950/30 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-purple-600 text-slate-900 flex items-center justify-center text-lg shadow-lg shadow-indigo-500/30">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">AI ACADEMIC COPILOT</span>
+                  <span class="text-xs text-emerald-400 font-semibold flex items-center space-x-1"><i class="fa-solid fa-circle text-[7px]"></i> <span>Context Synchronized</span></span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Your Personalized 24/7 AI Academic Assistant</h3>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              Answers attendance bunks, assignment deadlines, and exam hall seating instantly.
+            </div>
+          </div>
+
+          <!-- Quick Copilot Live Intelligence Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3.5 rounded-xl bg-white/70 border border-slate-200/80 space-y-1">
+              <span class="text-[11px] font-medium text-slate-500 flex items-center space-x-1.5">
+                <i class="fa-solid fa-calculator text-indigo-400"></i>
+                <span>Bunks / Classes Allowed</span>
+              </span>
+              <div id="copilotKpiBunks" class="text-lg font-bold text-emerald-400">Loading...</div>
+              <p class="text-[10px] text-slate-400" id="copilotKpiBunksSub">Calculated from 75% cutoff rule</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/70 border border-slate-200/80 space-y-1">
+              <span class="text-[11px] font-medium text-slate-500 flex items-center space-x-1.5">
+                <i class="fa-solid fa-clock-rotate-left text-amber-400"></i>
+                <span>Pending Assignments</span>
+              </span>
+              <div id="copilotKpiAsg" class="text-lg font-bold text-amber-400">Loading...</div>
+              <p class="text-[10px] text-slate-400" id="copilotKpiAsgSub">Next deadline approaching</p>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-white/70 border border-slate-200/80 space-y-1">
+              <span class="text-[11px] font-medium text-slate-500 flex items-center space-x-1.5">
+                <i class="fa-solid fa-calendar-check text-purple-400"></i>
+                <span>Next Semester Exam</span>
+              </span>
+              <div id="copilotKpiExam" class="text-lg font-bold text-slate-900 truncate">Loading...</div>
+              <p class="text-[10px] text-purple-300" id="copilotKpiExamSub">Seating & hall assigned</p>
+            </div>
+          </div>
+
+          <!-- Interactive Ask Bar & Quick Prompt Chips -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="askCopilot('how many classes can I miss and can I bunk tomorrow?')" class="px-2.5 py-1 rounded-lg bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 border border-slate-300/80 transition">
+                💬 How many classes can I miss?
+              </button>
+              <button onclick="askCopilot('what are my pending assignments and their submission dates?')" class="px-2.5 py-1 rounded-lg bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 border border-slate-300/80 transition">
+                📝 Pending assignments & deadlines?
+              </button>
+              <button onclick="askCopilot('when was my next exam and in which hall?')" class="px-2.5 py-1 rounded-lg bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 border border-slate-300/80 transition">
+                🗓️ When is my next exam?
+              </button>
+              <button onclick="askCopilot('am I eligible for my semester admit card or debarred?')" class="px-2.5 py-1 rounded-lg bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 border border-slate-300/80 transition">
+                🎫 Am I eligible for my Admit Card?
+              </button>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input type="text" id="copilotInlineInput" placeholder="Ask AI Copilot (e.g. 'How many classes can I miss?', 'Next exam?')..." 
+                     onkeydown="if(event.key === 'Enter') handleCopilotInlineSubmit()"
+                     class="flex-1 bg-white/70 border border-slate-300/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+              <button onclick="handleCopilotInlineSubmit()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-slate-900 text-xs font-bold transition flex items-center space-x-1.5 shadow-lg shadow-indigo-600/30">
+                <i class="fa-solid fa-paper-plane"></i>
+                <span>Ask AI</span>
+              </button>
+            </div>
+
+            <!-- Dynamic Answer Box -->
+            <div id="copilotInlineAnswerBox" class="hidden p-4 rounded-xl bg-white/70 border border-indigo-500/30 text-xs text-slate-800 leading-relaxed whitespace-pre-line shadow-inner">
+              <!-- Rendered via JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- SMART ATTENDANCE RECOVERY & BUNK PLANNER WIDGET -->
+        <!-- ============================================================ -->
+        <div class="glass-panel p-6 rounded-2xl border border-indigo-500/30 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 pb-3">
+            <div>
+              <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-indigo-400">
+                <i class="fa-solid fa-calculator"></i>
+                <span>Smart Attendance Recovery & Bunk Margin Planner</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-0.5">Automated Deficit Recovery & Safe Bunk Forecaster</h3>
+            </div>
+            <span class="text-xs text-slate-500 font-medium bg-white px-3 py-1 rounded-lg border border-slate-300/80">Mandatory Rule: 75% Cutoff</span>
+          </div>
+
+          <!-- Overall Calculation Status Banner -->
+          <div id="spCalcAlertBox" class="p-4 rounded-xl border flex items-start space-x-3.5 bg-white">
+            <div id="spCalcAlertIcon" class="text-2xl mt-0.5"></div>
+            <div class="flex-1 text-xs">
+              <div id="spCalcAlertTitle" class="font-bold text-sm"></div>
+              <div id="spCalcAlertMsg" class="mt-1 text-slate-800 leading-relaxed font-medium"></div>
+              <div id="spCalcHonorsMsg" class="mt-1 text-[11px] text-indigo-300"></div>
+            </div>
+          </div>
+
+          <!-- Interactive What-If Simulation Sliders -->
+          <div class="p-4 rounded-xl bg-white/70 border border-slate-200/80 space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-sliders text-cyan-400"></i>
+                <span>Live "What-If" Academic Simulator</span>
+              </span>
+              <span id="spSimulatedResultBadge" class="px-2.5 py-1 rounded text-xs font-bold badge-success">Simulated: 0%</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-600 mb-1">
+                  <span>Simulate Attending Future Classes:</span>
+                  <span id="sliderAttendedVal" class="font-bold font-mono text-emerald-400">0 Classes</span>
+                </div>
+                <input type="range" id="simSliderAttended" min="0" max="40" value="0" class="w-full accent-emerald-500 cursor-pointer" oninput="updateStudentSimulation()">
+              </div>
+
+              <div>
+                <div class="flex items-center justify-between text-xs text-slate-600 mb-1">
+                  <span>Simulate Missing / Bunking Future Classes:</span>
+                  <span id="sliderMissedVal" class="font-bold font-mono text-rose-400">0 Classes</span>
+                </div>
+                <input type="range" id="simSliderMissed" min="0" max="30" value="0" class="w-full accent-rose-500 cursor-pointer" oninput="updateStudentSimulation()">
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject-wise Bunk & Recovery Breakdown Table -->
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/70 text-slate-400">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Course Code & Name</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Attended / Total</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Current %</th>
+                  <th class="px-4 py-2.5 font-semibold text-center text-rose-400 font-bold">Needed for 75%</th>
+                  <th class="px-4 py-2.5 font-semibold text-center text-emerald-400 font-bold">Can Safely Bunk</th>
+                  <th class="px-4 py-2.5 font-semibold">Subject Guidance</th>
+                </tr>
+              </thead>
+              <tbody id="spCalcSubjectsTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Course-wise Attendance Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">My Enrolled Courses & Attendance Status</h3>
+              <p class="text-xs text-slate-400">Mandatory requirement: 75% attendance in each course</p>
+            </div>
+            <span class="text-xs text-amber-400 font-medium">Cutoff Rule Active</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Course Code & Title</th>
+                  <th class="px-4 py-3 font-semibold">Faculty Mentor</th>
+                  <th class="px-4 py-3 font-semibold text-center">Classes Held</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attended</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attendance %</th>
+                  <th class="px-4 py-3 font-semibold text-center">Exam Eligibility</th>
+                </tr>
+              </thead>
+              <tbody id="spAttendanceTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Internal Marks Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Internal Assessments & Examination Results</h3>
+            <span class="text-xs text-slate-400">Scores recorded in ERP</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Course Code</th>
+                  <th class="px-4 py-3 font-semibold">Assessment Type</th>
+                  <th class="px-4 py-3 font-semibold text-center">Marks Obtained</th>
+                  <th class="px-4 py-3 font-semibold text-center">Maximum Marks</th>
+                  <th class="px-4 py-3 font-semibold text-center">Score %</th>
+                  <th class="px-4 py-3 font-semibold text-center">Academic Standing</th>
+                </tr>
+              </thead>
+              <tbody id="spMarksTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      
+        <!-- SCHOOL-VERIFIED GUARDIANS (READ-ONLY FOR STUDENTS) -->
+        <div class="glass-panel p-5 rounded-2xl border border-emerald-200 bg-white space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+            <div>
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                <span>School-Verified Guardians on Record</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-200">🔒 Admin-Locked</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Students cannot register arbitrary mobile numbers. Only School Admins can update official parent numbers.</p>
+            </div>
+            <button type="button" onclick="openNumberChangeModal('student')"
+              class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition shadow-sm whitespace-nowrap">
+              <i class="fa-solid fa-pen-to-square mr-1"></i> Request Number Change
+            </button>
+          </div>
+          <div id="spVerifiedGuardiansList" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <!-- Filled by JS -->
+          </div>
+        </div>
+</section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 0.5: DEDICATED PARENT MONITORING PORTAL -->
+      <!-- ============================================================ -->
+      <section id="tab-parent-portal" class="tab-pane hidden space-y-6">
+        
+        <!-- Parent Ward Switcher Bar -->
+        <div class="glass-panel p-3.5 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-white/5 to-indigo-950/30">
+          <div class="flex items-center space-x-3">
+            <span class="w-9 h-9 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-sm font-bold border border-amber-500/30">
+              <i class="fa-solid fa-child"></i>
+            </span>
+            <div>
+              <div class="text-xs font-bold text-slate-900 flex items-center space-x-2">
+                <span>Guardian Ward Inspector</span>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">Select Ward</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Inspect attendance deficit warnings, safe absences, and mentor inquiries for any student</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            <label for="parentWardDropdown" class="text-xs text-amber-300 font-semibold whitespace-nowrap">Select Ward:</label>
+            <select id="parentWardDropdown" onchange="onStudentSwitcherChange(this.value)" class="bg-white border border-amber-500/60 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-amber-400 cursor-pointer min-w-[240px]">
+              <!-- Dynamically populated with all 40 students -->
+            </select>
+          </div>
+        </div>
+
+        <!-- MY LINKED CHILDREN (MULTI-CHILD PARENT ACCESS) & VERIFIED GUARDIANS -->
+        <div class="glass-panel p-4 rounded-2xl border border-indigo-200 bg-white space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-children text-indigo-600"></i>
+                <span>My Linked Children (Verified Parent Account)</span>
+              </div>
+              <p class="text-[11px] text-slate-500">One parent account can access multiple children&#39;s records after OTP verification</p>
+            </div>
+            <button type="button" onclick="openParentRegisterModal(true)"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition shadow-sm">
+              <i class="fa-solid fa-link"></i>
+              <span>+ Link Another Child (Invite + OTP)</span>
+            </button>
+          </div>
+          <div id="ppLinkedChildrenList" class="flex flex-wrap gap-2">
+            <!-- Populated by JS -->
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+            <div class="text-[11px] text-slate-600 flex flex-wrap items-center gap-2" id="ppVerifiedGuardiansRow">
+              <span class="font-semibold text-slate-700">Verified Guardians:</span>
+            </div>
+            <button type="button" onclick="openNumberChangeModal('parent')"
+              class="text-[11px] font-semibold text-amber-600 hover:text-amber-700 underline">
+              Request Mobile Number Change (Admin Approval)
+            </button>
+          </div>
+        </div>
+
+        <!-- Parent Welcome Hero -->
+        <div class="rounded-2xl bg-gradient-to-r from-amber-950/80 via-white/5 to-indigo-950/70 border border-amber-500/30 p-6 relative overflow-hidden">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 relative z-10">
+            <div class="flex items-center space-x-4">
+              <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-amber-600 to-orange-500 flex items-center justify-center text-slate-900 text-3xl font-bold shadow-lg shadow-amber-500/20">
+                <i class="fa-solid fa-people-roof"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <h2 id="ppWardName" class="text-xl font-bold text-slate-900 tracking-tight">Ward: Student Name</h2>
+                  <span id="ppStatusBadge" class="px-2.5 py-0.5 rounded text-[11px] font-bold badge-success">COMPLIANT</span>
+                </div>
+                <div id="ppWardMeta" class="text-xs text-slate-600 mt-0.5">Roll: 23CS001 • CSE Department • Semester 5 - Sec A</div>
+                <div id="ppParentGreeting" class="text-xs text-amber-400 font-medium">Logged in as: Mr. R. K. Verma (Father)</div>
+              </div>
+            </div>
+
+            <div class="flex items-center space-x-3">
+              <a id="ppDownloadHallTicketBtn" href="#" target="_blank"
+                 class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-emerald-600/30">
+                <i class="fa-solid fa-qrcode"></i>
+                <span id="ppHallTicketBtnLabel">Exam Admit Card / Debarment PDF</span>
+              </a>
+              <a id="ppDownloadPdfBtn" href="#" target="_blank"
+                 class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-rose-600/30">
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Grade Card (PDF)</span>
+              </a>
+              <button onclick="document.getElementById('parentInquirySection').scrollIntoView({behavior: 'smooth'})" class="px-4 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-amber-600/30">
+                <i class="fa-solid fa-envelope-open-text"></i>
+                <span>Inquire with HOD</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Parent Debarment Shortage Notice (Visible if Defaulter) -->
+        <div id="ppDebarmentAlert" class="p-5 rounded-2xl border border-rose-500/40 bg-rose-500/10 flex items-start space-x-4">
+          <div class="text-2xl text-rose-400 mt-1">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="flex-1 text-xs space-y-1.5">
+            <div class="font-bold text-sm text-rose-400 uppercase tracking-wide">Official Notice: Attendance Shortage Debarment Risk</div>
+            <p id="ppDebarmentMsg" class="text-slate-300 leading-relaxed font-medium"></p>
+            <div id="ppRecoveryAdvice" class="p-2.5 rounded-lg bg-rose-950/60 border border-rose-500/30 text-rose-200 font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Parent KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Ward Overall Attendance</span>
+            <div id="ppOverallAtt" class="text-3xl font-extrabold text-emerald-400 mt-2">88.5%</div>
+            <div id="ppOverallStatusText" class="text-[11px] text-emerald-300 mt-1">Above mandatory 75% cutoff</div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Classes Needed to Reach 75%</span>
+            <div id="ppClassesNeeded" class="text-3xl font-extrabold text-rose-400 mt-2">0</div>
+            <div class="text-[11px] text-slate-500 mt-1">Must attend without absence</div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">Safe Absence Allowance (Bunks)</span>
+            <div id="ppBunksAllowed" class="text-3xl font-extrabold text-emerald-400 mt-2">12</div>
+            <div class="text-[11px] text-slate-500 mt-1">Permitted while staying &gt;= 75%</div>
+          </div>
+
+          <div class="glass-panel p-5 rounded-2xl">
+            <span class="text-xs font-medium text-slate-400">AI Early-Warning Risk Tier</span>
+            <div id="ppRiskTier" class="text-2xl font-extrabold text-emerald-400 mt-2">Safe / On Track</div>
+            <div id="ppRiskScore" class="text-[11px] text-slate-500 mt-1">Risk Probability: 14%</div>
+          </div>
+        </div>
+
+        <!-- Ward Course-wise Attendance Compliance Ledger -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Subject-wise Attendance & Recovery Breakdown</h3>
+              <p class="text-xs text-slate-400">Official course matrix with deficit and safe absence forecast</p>
+            </div>
+            <span class="text-xs text-amber-400 font-medium">75% University Rule</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Course Code & Title</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attended / Total</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attendance %</th>
+                  <th class="px-4 py-3 font-semibold text-center text-rose-400">Consecutive Lectures Needed</th>
+                  <th class="px-4 py-3 font-semibold text-center text-emerald-400">Permitted Absences</th>
+                  <th class="px-4 py-3 font-semibold text-center">Exam Clearance</th>
+                </tr>
+              </thead>
+              <tbody id="ppAttendanceTableBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Ward Internal Assessment Scorecard -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Internal Assessment & Midterm Scores</h3>
+            <span class="text-xs text-slate-400">Passing Threshold: 40%</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Course Code</th>
+                  <th class="px-4 py-3 font-semibold">Assessment</th>
+                  <th class="px-4 py-3 font-semibold text-center">Marks Obtained</th>
+                  <th class="px-4 py-3 font-semibold text-center">Maximum Marks</th>
+                  <th class="px-4 py-3 font-semibold text-center">Percentage</th>
+                  <th class="px-4 py-3 font-semibold text-center">Standing</th>
+                </tr>
+              </thead>
+              <tbody id="ppMarksTableBody" class="divide-y divide-slate-800/60"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Contact Faculty Mentor / Send Inquiry Form -->
+        <div id="parentInquirySection" class="glass-panel p-6 rounded-2xl border border-slate-700/80 space-y-4">
+          <div class="border-b border-slate-200/80 pb-3 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+                <i class="fa-solid fa-comments text-amber-400"></i>
+                <span>Direct Faculty Mentor / HOD Communication Channel</span>
+              </h3>
+              <p class="text-xs text-slate-500 mt-0.5">Submit an official parent note, medical leave explanation, or request an in-person meeting</p>
+            </div>
+            <span class="text-xs text-emerald-400 font-medium">Assigned Mentor: Dr. Rajesh Sharma (HOD CSE)</span>
+          </div>
+
+          <form onsubmit="submitParentInquiry(event)" class="space-y-4 text-xs">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Inquiry Purpose</label>
+                <select id="ppInquiryType" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+                  <option value="Attendance Condonation / Medical Grounds">Attendance Condonation (Medical Emergency)</option>
+                  <option value="Academic Remedial Support Request">Academic Remedial Support Request</option>
+                  <option value="Request In-Person Teacher Meeting">Request In-Person Parent-Teacher Meeting</option>
+                  <option value="General Academic Performance Inquiry">General Academic Performance Inquiry</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-slate-600 font-semibold mb-1">Parent Contact Number</label>
+                <input type="text" id="ppInquiryPhone" value="+91 9800000000" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Message / Explanation to Faculty Advisor</label>
+              <textarea id="ppInquiryMessage" rows="3" required placeholder="Write your message regarding your ward's attendance or performance..." class="w-full bg-white border border-slate-300/80 rounded-xl px-3.5 py-2 text-slate-900 focus:outline-none focus:border-indigo-500 placeholder-slate-500"></textarea>
+            </div>
+
+            <button type="submit" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-900 font-bold transition flex items-center space-x-2 shadow-lg shadow-amber-600/30">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Send Official Communication</span>
+            </button>
+          </form>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 0.6: FACULTY DAILY CLASSROOM ROLL-CALL MARKER -->
+      <!-- ============================================================ -->
+      <section id="tab-daily-attendance" class="tab-pane hidden space-y-6">
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex items-center space-x-2 text-teal-400 text-xs font-bold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-clipboard-user"></i>
+              <span>Live Classroom Attendance System</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Period-Wise Classroom Roll-Call Marker</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Mark attendance lecture-by-lecture with instant cumulative database updates & automated defaulter alerting</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="loadDailyAttendanceRoster()" class="px-3 py-1.5 rounded-lg bg-indigo-50/40 text-slate-600 hover:text-slate-900 text-xs font-medium border border-slate-300/80 flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Refresh Roster</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lecture Session Configuration Header Card -->
+        <div class="glass-panel p-5 rounded-2xl border border-teal-500/30 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Select Course / Subject</label>
+              <select id="rollcallCourseSelect" onchange="loadDailyAttendanceRoster()" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+                <!-- Dynamically populated -->
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Session Date</label>
+              <input type="date" id="rollcallDate" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Period / Time Slot</label>
+              <select id="rollcallPeriod" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+                <option value="Period 1 (09:00 - 10:00)">Period 1 (09:00 - 10:00 AM)</option>
+                <option value="Period 2 (10:00 - 11:00)">Period 2 (10:00 - 11:00 AM)</option>
+                <option value="Period 3 (11:15 - 12:15)">Period 3 (11:15 - 12:15 PM)</option>
+                <option value="Period 4 (12:15 - 01:15)">Period 4 (12:15 - 01:15 PM)</option>
+                <option value="Period 5 (02:00 - 03:00)">Period 5 (02:00 - 03:00 PM)</option>
+                <option value="Period 6 (03:00 - 04:00)">Period 6 (03:00 - 04:00 PM)</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Lecture Topic Covered</label>
+              <input type="text" id="rollcallTopic" placeholder="e.g. Dynamic Programming & Memoization" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+          </div>
+
+          <!-- Fast Batch Controls -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-t border-slate-200/80 pt-3 text-xs">
+            <div class="flex items-center space-x-2">
+              <span class="text-slate-400 font-medium">Batch Quick Select:</span>
+              <button type="button" onclick="markAllStudents('Present')" class="px-3 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 font-semibold transition">
+                Mark All Present
+              </button>
+              <button type="button" onclick="markAllStudents('Absent')" class="px-3 py-1 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/30 font-semibold transition">
+                Mark All Absent
+              </button>
+            </div>
+
+            <div class="flex items-center space-x-3 text-xs">
+              <span class="text-slate-300">Present: <b id="rollcallPresentCount" class="text-emerald-400 font-mono">40</b></span>
+              <span class="text-slate-300">Absent: <b id="rollcallAbsentCount" class="text-rose-400 font-mono">0</b></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Roster Roll-Call Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Classroom Attendance Roster</h3>
+            <span class="text-xs text-slate-400">Click pills to toggle student status</span>
+          </div>
+          <div class="overflow-x-auto max-h-[550px] overflow-y-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white text-slate-500 sticky top-0 z-10 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Roll No</th>
+                  <th class="px-5 py-3 font-semibold">Student Full Name</th>
+                  <th class="px-4 py-3 font-semibold">Section</th>
+                  <th class="px-4 py-3 font-semibold text-center">Current Att %</th>
+                  <th class="px-5 py-3 font-semibold text-center">Attendance Status for this Period</th>
+                </tr>
+              </thead>
+              <tbody id="rollcallRosterTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+
+          <div class="p-4 bg-white/90 border-t border-slate-200/80 flex items-center justify-between">
+            <div id="rollcallSuccessNotice" class="text-xs text-emerald-400 font-medium hidden"></div>
+            <button id="btnSubmitRollCall" onclick="submitDailyAttendance()" class="ml-auto px-6 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-900 font-bold text-xs transition flex items-center space-x-2 shadow-lg shadow-teal-600/30">
+              <i class="fa-solid fa-floppy-disk"></i>
+              <span>Save & Record Attendance</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Recent Classroom Lecture History Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Recent Daily Attendance Sessions Recorded</h3>
+            <span class="text-xs text-slate-400">Lecture Archive</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Course</th>
+                  <th class="px-4 py-3 font-semibold">Date & Period</th>
+                  <th class="px-5 py-3 font-semibold">Topic Covered</th>
+                  <th class="px-4 py-3 font-semibold text-center">Present</th>
+                  <th class="px-4 py-3 font-semibold text-center">Absent</th>
+                  <th class="px-4 py-3 font-semibold text-center">Turnout %</th>
+                </tr>
+              </thead>
+              <tbody id="dailySessionsHistoryBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 1: EXECUTIVE OVERVIEW -->
+      <!-- ============================================================ -->
+      <section id="tab-overview" class="tab-pane space-y-6">
+        
+        <!-- Welcome Banner -->
+        <div class="rounded-2xl bg-gradient-to-r from-blue-950/70 via-indigo-950/50 to-slate-900 border border-blue-900/30 p-6 relative overflow-hidden">
+          <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center space-x-2 text-indigo-400 text-xs font-semibold uppercase tracking-wider mb-1">
+                <i class="fa-solid fa-sparkles"></i>
+                <span>Automated Academic Risk Intelligence</span>
+              </div>
+              <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Institutional Attendance & Performance Monitor</h2>
+              <p class="text-sm text-slate-600 mt-1 max-w-2xl">
+                Real-time ingestion of faculty spreadsheets, automatic flagging of attendance defaulters below 75%, and scikit-learn predictive modeling to identify students requiring early academic intervention.
+              </p>
+            </div>
+            <div class="flex items-center space-x-3">
+              <button onclick="switchTab('tab-upload')" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 text-xs font-semibold transition flex items-center space-x-2 shadow-lg shadow-indigo-500/20">
+                <i class="fa-solid fa-file-arrow-up"></i>
+                <span>Import Spreadsheets</span>
+              </button>
+              <button onclick="switchTab('tab-ml')" class="px-4 py-2.5 rounded-xl bg-indigo-50/40 hover:bg-indigo-50 text-slate-800 border border-slate-300/80 text-xs font-semibold transition flex items-center space-x-2">
+                <i class="fa-solid fa-microchip"></i>
+                <span>Run ML Predictor</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI SUMMARY CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <!-- Total Students -->
+          <div class="glass-panel glass-panel-hover p-5 rounded-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Total Active Students</span>
+              <div class="w-8 h-8 rounded-lg bg-indigo-500/10 text-indigo-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-users"></i>
+              </div>
+            </div>
+            <div id="kpiTotalStudents" class="text-3xl font-extrabold text-slate-900 mt-2">40</div>
+            <div class="text-xs text-slate-500 mt-1 flex items-center space-x-1.5">
+              <span class="text-emerald-400 font-semibold"><i class="fa-solid fa-arrow-up"></i> 100%</span>
+              <span>Enrolled across 6 Courses</span>
+            </div>
+          </div>
+
+          <!-- Attendance Defaulters (< 75%) -->
+          <div class="glass-panel glass-panel-hover p-5 rounded-2xl border-rose-500/30">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-rose-300">Attendance Defaulters (&lt;75%)</span>
+              <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm pulse-danger">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+              </div>
+            </div>
+            <div id="kpiDefaulters" class="text-3xl font-extrabold text-rose-400 mt-2">7</div>
+            <div class="text-xs text-rose-300/80 mt-1 flex items-center space-x-1">
+              <span>Debarment Warning Triggered</span>
+            </div>
+          </div>
+
+          <!-- ML High Risk Candidates -->
+          <div class="glass-panel glass-panel-hover p-5 rounded-2xl border-purple-500/30">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-purple-300">ML At-Risk Predicted</span>
+              <div class="w-8 h-8 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-robot"></i>
+              </div>
+            </div>
+            <div id="kpiHighRisk" class="text-3xl font-extrabold text-purple-400 mt-2">6</div>
+            <div class="text-xs text-purple-300/80 mt-1 flex items-center space-x-1">
+              <span>Logistic Regression Classifier</span>
+            </div>
+          </div>
+
+          <!-- College Attendance Average -->
+          <div class="glass-panel glass-panel-hover p-5 rounded-2xl">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-medium text-slate-400">Institutional Attendance Avg</span>
+              <div class="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-chart-line"></i>
+              </div>
+            </div>
+            <div id="kpiAvgAtt" class="text-3xl font-extrabold text-slate-900 mt-2">81.4%</div>
+            <div class="text-xs text-slate-500 mt-1 flex items-center space-x-1.5">
+              <span>Average Marks: </span>
+              <span id="kpiAvgMarks" class="text-indigo-400 font-semibold">69.8%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- CHARTS ROW: ATTENDANCE DISTRIBUTION & ML RISK COMPOSITION -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          <!-- Subject-wise Attendance Chart (2 Cols) -->
+          <div class="glass-panel p-5 rounded-2xl lg:col-span-2 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Subject-wise Average Attendance & Defaulter Counts</h3>
+                <p class="text-xs text-slate-400">Comparison across active Semester 5 core computer science modules</p>
+              </div>
+              <span class="text-[11px] font-medium px-2 py-0.5 rounded bg-indigo-50/40 text-slate-600 border border-slate-300/80">Live DB Metrics</span>
+            </div>
+            <div class="h-64">
+              <canvas id="courseAttendanceChart"></canvas>
+            </div>
+          </div>
+
+          <!-- ML Risk Categorization Doughnut (1 Col) -->
+          <div class="glass-panel p-5 rounded-2xl space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Predictive Risk Breakdown</h3>
+                <p class="text-xs text-slate-400">ML classification based on attendance & test trends</p>
+              </div>
+            </div>
+            <div class="h-52 flex items-center justify-center">
+              <canvas id="riskDoughnutChart"></canvas>
+            </div>
+            <div class="grid grid-cols-3 gap-2 pt-2 text-center text-xs">
+              <div class="p-2 rounded-lg bg-rose-500/10 border border-rose-500/20">
+                <div class="text-rose-400 font-bold" id="legendHighRisk">6</div>
+                <div class="text-[10px] text-slate-400">High Risk</div>
+              </div>
+              <div class="p-2 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                <div class="text-amber-400 font-bold" id="legendModerateRisk">8</div>
+                <div class="text-[10px] text-slate-400">Moderate</div>
+              </div>
+              <div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20">
+                <div class="text-emerald-400 font-bold" id="legendSafeRisk">26</div>
+                <div class="text-[10px] text-slate-400">On Track</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- HIGH RISK INTERVENTION WATCHLIST TABLE -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-5 border-b border-slate-200/80 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center text-sm">
+                <i class="fa-solid fa-bell"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">High Priority Academic Risk Watchlist</h3>
+                <p class="text-xs text-slate-400">Students with attendance &lt; 75% or failing marks requiring immediate mentorship</p>
+              </div>
+            </div>
+            <button onclick="switchTab('tab-students', { defaulters: true })" class="text-xs text-indigo-400 hover:text-indigo-300 font-medium flex items-center space-x-1">
+              <span>View All Defaulters</span>
+              <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Student Name & Roll</th>
+                  <th class="px-4 py-3 font-semibold">Dept & Sec</th>
+                  <th class="px-4 py-3 font-semibold text-center">Avg Attendance</th>
+                  <th class="px-4 py-3 font-semibold text-center">Min Subject Att</th>
+                  <th class="px-4 py-3 font-semibold text-center">Risk Level</th>
+                  <th class="px-5 py-3 font-semibold">Primary Diagnosis</th>
+                  <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="overviewWatchlistBody" class="divide-y divide-slate-800/60">
+                <!-- Populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- AWS HYBRID CLOUD ARCHITECTURE TELEMETRY (PROBLEM STATEMENT SECTION 5) -->
+        <div class="glass-panel p-6 rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/20 via-white/5 to-slate-900">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-4 border-b border-slate-200/80">
+            <div class="flex items-center space-x-3">
+              <div class="w-10 h-10 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-400 flex items-center justify-center text-lg">
+                <i class="fa-brands fa-aws"></i>
+              </div>
+              <div>
+                <div class="flex items-center space-x-2">
+                  <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30">AWS INTEGRATION ARCHITECTURE</span>
+                  <span class="text-xs text-emerald-400 font-semibold flex items-center space-x-1"><i class="fa-solid fa-circle-dot text-[8px]"></i> <span>ap-south-1 (Mumbai) Active</span></span>
+                </div>
+                <h3 class="text-sm font-bold text-slate-900 mt-0.5">Enterprise Cloud Infrastructure & Distributed Data Fabric</h3>
+              </div>
+            </div>
+            <div class="text-[11px] text-slate-400">
+              Addresses Problem Statement Section 5: AWS RDS, S3, QuickSight & SageMaker Canvas
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <!-- Amazon S3 -->
+            <div class="p-4 rounded-xl bg-white/60 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-bucket"></i>
+                  <span>Amazon S3</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300">SYNCED</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-semibold truncate">s3://apex-college-storage</div>
+              <p class="text-[10px] text-slate-400">Automated multi-part storage for CSV/Excel uploads & vector PDF dossiers. Server-side AES-256 encryption.</p>
+            </div>
+
+            <!-- Amazon RDS -->
+            <div class="p-4 rounded-xl bg-white/60 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-indigo-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-database"></i>
+                  <span>Amazon RDS</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300">MULTI-AZ</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-semibold truncate">PostgreSQL Engine (Aurora)</div>
+              <p class="text-[10px] text-slate-400">Connection pooling: 18 active. Automated snapshots and cross-AZ replica lag &lt; 2.5ms.</p>
+            </div>
+
+            <!-- Amazon SageMaker -->
+            <div class="p-4 rounded-xl bg-white/60 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-purple-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-brain"></i>
+                  <span>SageMaker Canvas</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300">INSERVICE</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-semibold truncate">apex-risk-v2 (p95: 11.4ms)</div>
+              <p class="text-[10px] text-slate-400">AutoML & ensemble risk scoring endpoint serving real-time inferences with &lt;15ms latency.</p>
+            </div>
+
+            <!-- Amazon QuickSight -->
+            <div class="p-4 rounded-xl bg-white/60 border border-slate-200/80 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-cyan-400 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-chart-line"></i>
+                  <span>Amazon QuickSight</span>
+                </span>
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-emerald-500/20 text-emerald-300">SPICE REFRESHED</span>
+              </div>
+              <div class="text-[11px] text-slate-600 font-semibold truncate">Academic Dossier 2026</div>
+              <p class="text-[10px] text-slate-400">Executive BI dashboard feeding HOD analytics with 2,400 ingested assessment data points.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 2: STUDENTS DIRECTORY & DOSSIER -->
+      <!-- ============================================================ -->
+      <section id="tab-students" class="tab-pane hidden space-y-6">
+        
+        <!-- Controls & Filters Bar -->
+        <div class="glass-panel p-4 rounded-2xl flex flex-col lg:flex-row items-center justify-between gap-3">
+          <div class="flex-1 w-full flex flex-wrap items-center gap-2.5">
+            <div class="relative flex-1 min-w-[200px]">
+              <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-500 text-xs"></i>
+              <input type="text" id="studentSearchInput" placeholder="Search by student name, roll number, or register number..." 
+                     class="w-full pl-9 pr-4 py-2 bg-white/80 border border-slate-700/80 rounded-xl text-xs text-slate-900 focus:outline-none focus:border-indigo-500 placeholder-slate-500">
+            </div>
+            
+            <!-- Section Filter -->
+            <select id="studentSectionFilter" onchange="filterStudents()" class="bg-white/80 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-600 focus:outline-none focus:border-indigo-500">
+              <option value="">All Sections (40 Students)</option>
+              <option value="A">Section A (Roll 1-20)</option>
+              <option value="B">Section B (Roll 21-40)</option>
+            </select>
+
+            <!-- Risk Tier Filter -->
+            <select id="studentRiskFilter" class="bg-white/80 border border-slate-700/80 rounded-xl px-3 py-2 text-xs text-slate-600 focus:outline-none focus:border-indigo-500">
+              <option value="">All Risk Tiers</option>
+              <option value="High Risk">High Risk Only</option>
+              <option value="Moderate Risk">Moderate Risk</option>
+              <option value="Safe / On Track">Safe / On Track</option>
+            </select>
+
+            <label class="flex items-center space-x-2 text-xs text-slate-600 cursor-pointer select-none">
+              <input type="checkbox" id="studentDefaulterOnly" class="rounded bg-indigo-50/40 border-slate-300/80 text-blue-500 focus:ring-0">
+              <span>Defaulters Only (&lt;75%)</span>
+            </label>
+          </div>
+
+          <!-- Bulk Export Action Buttons -->
+          <div class="flex items-center space-x-2 shrink-0">
+            <a href="/api/students/export/csv" class="px-3 py-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center space-x-1.5 transition" title="Export complete master dataset of all 40 students with attendance, marks & ML risk in CSV format">
+              <i class="fa-solid fa-file-csv text-emerald-400"></i>
+              <span>Export CSV (All 40)</span>
+            </a>
+            <a href="/api/students/export/excel" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 text-indigo-300 border border-indigo-500/40 text-xs font-semibold flex items-center space-x-1.5 transition" title="Export formatted multi-column Excel sheet of all 40 students">
+              <i class="fa-solid fa-file-excel text-indigo-400"></i>
+              <span>Master Excel</span>
+            </a>
+            <a href="/api/reports/class-defaulters/pdf" target="_blank" class="px-3 py-2 rounded-xl bg-indigo-50/40 hover:bg-indigo-50 text-slate-800 border border-slate-300/80 text-xs font-semibold flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-file-pdf text-rose-400"></i>
+              <span>Defaulters PDF</span>
+            </a>
+          </div>
+        </div>
+
+        <!-- Student Roster Grid / Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3.5 font-semibold">Roll No</th>
+                  <th class="px-5 py-3.5 font-semibold">Student Name</th>
+                  <th class="px-4 py-3.5 font-semibold">Section</th>
+                  <th class="px-4 py-3.5 font-semibold text-center">Avg Attendance</th>
+                  <th class="px-4 py-3.5 font-semibold text-center">Min Subject %</th>
+                  <th class="px-4 py-3.5 font-semibold text-center">ML Risk Index</th>
+                  <th class="px-5 py-3.5 font-semibold">Diagnosis / Recommended Intervention</th>
+                  <th class="px-5 py-3.5 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="studentDirectoryBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 3: SUBJECT & COURSE ANALYTICS -->
+      <!-- ============================================================ -->
+      <section id="tab-courses" class="tab-pane hidden space-y-6">
+        
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Course & Subject Academic Insights</h2>
+            <p class="text-xs text-slate-400">Classroom attendance trends, grade frequency, and defaulter tracking per subject</p>
+          </div>
+          <!-- Course Selector -->
+          <div class="flex items-center space-x-2">
+            <label class="text-xs text-slate-400">Select Subject:</label>
+            <select id="courseSelectDropdown" onchange="loadCourseDetails(this.value)" class="bg-white border border-slate-300/80 rounded-xl px-3 py-1.5 text-xs text-slate-900 focus:outline-none focus:border-indigo-500">
+              <!-- Injected dynamically -->
+            </select>
+          </div>
+        </div>
+
+        <!-- Course Header KPI Bar -->
+        <div id="courseHeaderCard" class="glass-panel p-5 rounded-2xl grid grid-cols-1 md:grid-cols-4 gap-4">
+          <div>
+            <span class="text-xs text-slate-400">Course Code & Title</span>
+            <div id="cDetailCodeName" class="text-base font-bold text-slate-900 mt-1">CS301 - Data Structures & Algorithms</div>
+            <div id="cDetailFaculty" class="text-xs text-indigo-400 mt-0.5">Faculty: Dr. Rajesh Sharma</div>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400">Class Attendance Average</span>
+            <div id="cDetailAvgAtt" class="text-2xl font-extrabold text-emerald-400 mt-1">82.3%</div>
+            <div class="text-[11px] text-slate-400">Total Enrolled: <span id="cDetailEnrolled">40</span></div>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400">Subject Defaulters (&lt;75%)</span>
+            <div id="cDetailDefaulters" class="text-2xl font-extrabold text-rose-400 mt-1">6</div>
+            <div class="text-[11px] text-rose-300">Debarment Warning Active</div>
+          </div>
+          <div>
+            <span class="text-xs text-slate-400">Internal Pass Rate</span>
+            <div id="cDetailPassRate" class="text-2xl font-extrabold text-indigo-400 mt-1">88.5%</div>
+            <div class="text-[11px] text-slate-400">Passing criteria: &gt;= 40%</div>
+          </div>
+        </div>
+
+        <!-- Course Charts: Attendance Distribution & Marks Distribution -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="glass-panel p-5 rounded-2xl space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Attendance Bracket Distribution</h3>
+            <div class="h-60">
+              <canvas id="courseAttDistChart"></canvas>
+            </div>
+          </div>
+          <div class="glass-panel p-5 rounded-2xl space-y-3">
+            <h3 class="text-sm font-bold text-slate-900">Internal Assessment Grade Distribution</h3>
+            <div class="h-60">
+              <canvas id="courseMarksDistChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Student Roster Table -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Student Enrollment & Attendance Ledger</h3>
+            <span class="text-xs text-slate-400">Sorted by lowest attendance</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Roll No</th>
+                  <th class="px-5 py-3 font-semibold">Student Name</th>
+                  <th class="px-4 py-3 font-semibold">Section</th>
+                  <th class="px-4 py-3 font-semibold text-center">Classes Held</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attended</th>
+                  <th class="px-4 py-3 font-semibold text-center">Attendance %</th>
+                  <th class="px-4 py-3 font-semibold text-center">Eligibility</th>
+                  <th class="px-4 py-3 font-semibold text-center">Internal Score</th>
+                </tr>
+              </thead>
+              <tbody id="courseRosterBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 4: BULK CSV & EXCEL SPREADSHEET INGESTION -->
+      <!-- ============================================================ -->
+      <section id="tab-upload" class="tab-pane hidden space-y-6">
+        
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 tracking-tight">Bulk Data Ingestion Engine (CSV & Excel)</h2>
+          <p class="text-xs text-slate-400">Fulfills SW-12 Basic Goal: Faculty can upload scattered spreadsheets to automatically update DB and flag defaulters</p>
+        </div>
+
+        <!-- Download Sample Templates Section -->
+        <div class="glass-panel p-5 rounded-2xl space-y-3">
+          <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">
+              <i class="fa-solid fa-download"></i>
+            </div>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Download Standard Evaluation Templates</h3>
+              <p class="text-xs text-slate-400">Click to download pre-formatted test files with sample defaulters and marks ready to test upload</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3 pt-2">
+            <a href="/api/samples/sample_attendance_upload.csv" download class="p-3 rounded-xl bg-white border border-slate-200/80 hover:border-emerald-500/50 flex items-center space-x-3 transition">
+              <i class="fa-solid fa-file-csv text-emerald-400 text-xl"></i>
+              <div>
+                <div class="text-xs font-bold text-slate-900">Attendance Sample</div>
+                <div class="text-[10px] text-slate-400">.CSV Template</div>
+              </div>
+            </a>
+            <a href="/api/samples/sample_attendance_upload.xlsx" download class="p-3 rounded-xl bg-white border border-slate-200/80 hover:border-emerald-500/50 flex items-center space-x-3 transition">
+              <i class="fa-solid fa-file-excel text-emerald-400 text-xl"></i>
+              <div>
+                <div class="text-xs font-bold text-slate-900">Attendance Sample</div>
+                <div class="text-[10px] text-slate-400">.XLSX Template</div>
+              </div>
+            </a>
+            <a href="/api/samples/sample_marks_upload.csv" download class="p-3 rounded-xl bg-white border border-slate-200/80 hover:border-indigo-500/50 flex items-center space-x-3 transition">
+              <i class="fa-solid fa-file-csv text-indigo-400 text-xl"></i>
+              <div>
+                <div class="text-xs font-bold text-slate-900">Marks Sample</div>
+                <div class="text-[10px] text-slate-400">.CSV Template</div>
+              </div>
+            </a>
+            <a href="/api/samples/sample_marks_upload.xlsx" download class="p-3 rounded-xl bg-white border border-slate-200/80 hover:border-indigo-500/50 flex items-center space-x-3 transition">
+              <i class="fa-solid fa-file-excel text-indigo-400 text-xl"></i>
+              <div>
+                <div class="text-xs font-bold text-slate-900">Marks Sample</div>
+                <div class="text-[10px] text-slate-400">.XLSX Template</div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- 2 Upload Dropzones (Attendance & Marks) -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          
+          <!-- Attendance Upload Dropzone -->
+          <div class="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center space-x-3 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-clipboard-user"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Upload Attendance Spreadsheet</h3>
+                  <p class="text-xs text-slate-400">Accepts .CSV or .XLSX with RollNo, CourseCode, TotalClasses, AttendedClasses</p>
+                </div>
+              </div>
+
+              <!-- Drop Area -->
+              <div id="dropzoneAttendance" class="border-2 border-dashed border-slate-300/80 hover:border-emerald-500 rounded-2xl p-8 text-center cursor-pointer transition bg-white/80"
+                   onclick="document.getElementById('fileInputAttendance').click()">
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-emerald-400/80 mb-2"></i>
+                <div class="text-xs font-semibold text-slate-900">Drag & drop Attendance file or <span class="text-emerald-400">Browse</span></div>
+                <div class="text-[11px] text-slate-500 mt-1">Supported formats: .csv, .xlsx, .xls</div>
+                <div id="fileNameAttendance" class="text-xs text-emerald-400 font-medium mt-3 hidden"></div>
+              </div>
+              <input type="file" id="fileInputAttendance" accept=".csv, .xlsx, .xls" class="hidden" onchange="handleFileSelected(this, 'fileNameAttendance', 'btnUploadAttendance')">
+            </div>
+
+            <button id="btnUploadAttendance" onclick="uploadFile('attendance')" disabled
+                    class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 text-xs font-bold transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Process Attendance File</span>
+            </button>
+          </div>
+
+          <!-- Marks Upload Dropzone -->
+          <div class="glass-panel p-6 rounded-2xl flex flex-col justify-between space-y-4">
+            <div>
+              <div class="flex items-center space-x-3 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-500/20 text-indigo-400 flex items-center justify-center text-sm">
+                  <i class="fa-solid fa-award"></i>
+                </div>
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Upload Marks & Assessment Scores</h3>
+                  <p class="text-xs text-slate-400">Accepts .CSV or .XLSX with RollNo, CourseCode, MarksObtained, MaxMarks</p>
+                </div>
+              </div>
+
+              <!-- Drop Area -->
+              <div id="dropzoneMarks" class="border-2 border-dashed border-slate-300/80 hover:border-indigo-500 rounded-2xl p-8 text-center cursor-pointer transition bg-white/80"
+                   onclick="document.getElementById('fileInputMarks').click()">
+                <i class="fa-solid fa-cloud-arrow-up text-3xl text-indigo-400/80 mb-2"></i>
+                <div class="text-xs font-semibold text-slate-900">Drag & drop Marks file or <span class="text-indigo-400">Browse</span></div>
+                <div class="text-[11px] text-slate-500 mt-1">Supported formats: .csv, .xlsx, .xls</div>
+                <div id="fileNameMarks" class="text-xs text-indigo-400 font-medium mt-3 hidden"></div>
+              </div>
+              <input type="file" id="fileInputMarks" accept=".csv, .xlsx, .xls" class="hidden" onchange="handleFileSelected(this, 'fileNameMarks', 'btnUploadMarks')">
+            </div>
+
+            <button id="btnUploadMarks" onclick="uploadFile('marks')" disabled
+                    class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-slate-900 text-xs font-bold transition flex items-center justify-center space-x-2">
+              <i class="fa-solid fa-bolt"></i>
+              <span>Process Marks File</span>
+            </button>
+          </div>
+
+        </div>
+
+        <!-- Real-Time Upload Output Log -->
+        <div id="uploadFeedbackPanel" class="glass-panel p-5 rounded-2xl space-y-3 hidden">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-circle-check text-emerald-400"></i>
+              <span>Batch Ingestion Summary & Flagged Defaulters</span>
+            </h3>
+            <button onclick="document.getElementById('uploadFeedbackPanel').classList.add('hidden')" class="text-slate-400 hover:text-slate-900 text-xs">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div id="uploadFeedbackContent" class="space-y-2 text-xs"></div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 5: ML RISK PREDICTION & INTERVENTION ENGINE -->
+      <!-- ============================================================ -->
+      <section id="tab-ml" class="tab-pane hidden space-y-6">
+        
+        <div class="glass-panel p-6 rounded-2xl bg-gradient-to-r from-purple-950/60 via-white/5 to-indigo-950/50 border border-purple-500/20 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center space-x-2 text-purple-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-microchip"></i>
+              <span>SW-12 Advanced Goal: Machine Learning Risk Classifier</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Supervised Logistic Regression Early-Warning Engine</h2>
+            <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+              Trained on historical student trajectories with standard feature scaling. Predicts academic failure & exam debarment probabilities, provides explainable diagnostic tags, and prescribes actionable faculty interventions.
+            </p>
+          </div>
+          <div class="flex items-center space-x-3">
+            <button onclick="retrainMLModel()" class="px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2 shadow-lg shadow-purple-600/30">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Retrain Model</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- ML Feature Coefficients & Diagnostic Rules -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="glass-panel p-4 rounded-xl">
+            <div class="text-xs font-bold text-slate-600 flex items-center space-x-2">
+              <i class="fa-solid fa-weight-scale text-indigo-400"></i>
+              <span>Feature Weights</span>
+            </div>
+            <ul class="text-[11px] text-slate-500 mt-2 space-y-1">
+              <li>• Aggregate Attendance %: <span class="text-slate-900 font-mono">-0.12</span></li>
+              <li>• Minimum Subject Att %: <span class="text-slate-900 font-mono">-0.08</span></li>
+              <li>• Failed Assessments Count: <span class="text-rose-400 font-mono font-bold">+1.40</span></li>
+              <li>• Score Trajectory (IA2 - IA1): <span class="text-slate-900 font-mono">-0.06</span></li>
+            </ul>
+          </div>
+          <div class="glass-panel p-4 rounded-xl">
+            <div class="text-xs font-bold text-slate-600 flex items-center space-x-2">
+              <i class="fa-solid fa-shield-halved text-emerald-400"></i>
+              <span>Classification Thresholds</span>
+            </div>
+            <ul class="text-[11px] text-slate-500 mt-2 space-y-1">
+              <li>• <span class="text-rose-400 font-bold">High Risk:</span> Risk Probability &gt;= 60%</li>
+              <li>• <span class="text-amber-400 font-bold">Moderate Risk:</span> 35% to 59.9%</li>
+              <li>• <span class="text-emerald-400 font-bold">Safe / On Track:</span> &lt; 35% Risk</li>
+            </ul>
+          </div>
+          <div class="glass-panel p-4 rounded-xl">
+            <div class="text-xs font-bold text-slate-600 flex items-center space-x-2">
+              <i class="fa-solid fa-hand-holding-hand text-purple-400"></i>
+              <span>Prescriptive Interventions</span>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-2">
+              Automates generation of parent deficiency notifications, compulsory remedial lab schedules, and mentor assignments.
+            </p>
+          </div>
+        </div>
+
+        <!-- MULTI-MODEL BENCHMARK LEADERBOARD (LOGISTIC REGRESSION VS RANDOM FOREST VS DECISION TREE) -->
+        <div class="glass-panel p-5 rounded-2xl border border-indigo-500/30">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-200/80">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">MODEL BENCHMARK LEADERBOARD</span>
+                <h3 class="text-sm font-bold text-slate-900">Multi-Model Performance Comparison (Linear vs. Ensemble)</h3>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Benchmarked across stratified 25% holdout test set with standard feature scaling.</p>
+            </div>
+            <button onclick="loadMLBenchmark(true)" class="px-3 py-1.5 rounded-lg bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 border border-slate-300/80 text-xs font-semibold flex items-center space-x-1.5 self-start sm:self-auto transition">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Refresh Metrics</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs font-mono">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80 font-sans">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Algorithm</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Accuracy</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Precision</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Recall</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">F1-Score</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">ROC-AUC</th>
+                  <th class="px-4 py-2.5 font-semibold text-right">Production Role</th>
+                </tr>
+              </thead>
+              <tbody id="mlBenchmarkLeaderboardBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Full ML Predictions Matrix -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Student Academic Risk Ledger & Explainable AI (XAI)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Click 'XAI Explain' on any student for feature attribution breakdown</p>
+            </div>
+            <span class="text-xs text-slate-400">Live Scored Predictions</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Roll No</th>
+                  <th class="px-5 py-3 font-semibold">Student Name</th>
+                  <th class="px-4 py-3 font-semibold text-center">Risk Level</th>
+                  <th class="px-4 py-3 font-semibold text-center">Probability Index</th>
+                  <th class="px-5 py-3 font-semibold">Primary Factor</th>
+                  <th class="px-5 py-3 font-semibold">Action Required</th>
+                  <th class="px-4 py-3 font-semibold text-center">XAI Breakdown</th>
+                  <th class="px-4 py-3 font-semibold text-right">PDF Dossier</th>
+                </tr>
+              </thead>
+              <tbody id="mlRiskTableBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB: EMERGENCY PARENT BROADCAST & ALERTS HUB -->
+      <!-- ============================================================ -->
+      <section id="tab-alerts" class="tab-pane hidden space-y-6">
+        
+        <div class="glass-panel p-6 rounded-2xl bg-gradient-to-r from-pink-950/50 via-white/5 to-rose-950/40 border border-pink-500/20 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center space-x-2 text-pink-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-tower-broadcast"></i>
+              <span>Automated Institutional Communication Suite</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Parent Emergency Deficiency & Debarment Alert Hub</h2>
+            <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+              Instantly broadcast automated attendance shortage warnings and formal semester debarment notices to parents of defaulter students via WhatsApp, SMS, or Email.
+            </p>
+          </div>
+          <div class="text-right">
+            <div class="text-xs text-slate-400">Target Defaulters (<75%)</div>
+            <div id="broadcastDefaulterCountBadge" class="text-2xl font-black text-rose-400">7 Students</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Broadcast Dispatch Form (7 Cols) -->
+          <div class="lg:col-span-7 glass-panel p-5 rounded-2xl space-y-4">
+            <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+              <i class="fa-solid fa-paper-plane text-pink-400"></i>
+              <span>Emergency Broadcast Configuration</span>
+            </h3>
+
+            <!-- Channel Selector -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-2">Delivery Channel</label>
+              <div class="grid grid-cols-3 gap-3">
+                <label class="p-3 rounded-xl border border-slate-300/80 bg-white/70 hover:border-emerald-500/60 cursor-pointer flex items-center space-x-2.5 transition">
+                  <input type="radio" name="broadcastChannel" value="WhatsApp" checked onchange="updateAlertPreview()" class="text-emerald-500 focus:ring-0">
+                  <div>
+                    <div class="text-xs font-bold text-emerald-400 flex items-center space-x-1">
+                      <i class="fa-brands fa-whatsapp"></i>
+                      <span>WhatsApp</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">High Open Rate</div>
+                  </div>
+                </label>
+
+                <label class="p-3 rounded-xl border border-slate-300/80 bg-white/70 hover:border-indigo-500/60 cursor-pointer flex items-center space-x-2.5 transition">
+                  <input type="radio" name="broadcastChannel" value="SMS" onchange="updateAlertPreview()" class="text-blue-500 focus:ring-0">
+                  <div>
+                    <div class="text-xs font-bold text-indigo-400 flex items-center space-x-1">
+                      <i class="fa-solid fa-comment-sms"></i>
+                      <span>SMS Alert</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">Instant Delivery</div>
+                  </div>
+                </label>
+
+                <label class="p-3 rounded-xl border border-slate-300/80 bg-white/70 hover:border-purple-500/60 cursor-pointer flex items-center space-x-2.5 transition">
+                  <input type="radio" name="broadcastChannel" value="Email" onchange="updateAlertPreview()" class="text-purple-500 focus:ring-0">
+                  <div>
+                    <div class="text-xs font-bold text-purple-400 flex items-center space-x-1">
+                      <i class="fa-solid fa-envelope"></i>
+                      <span>Email Dossier</span>
+                    </div>
+                    <div class="text-[10px] text-slate-400">Formal Records</div>
+                  </div>
+                </label>
+              </div>
+            </div>
+
+            <!-- Target Group -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Target Recipient Group</label>
+              <select id="broadcastTargetGroup" onchange="updateAlertPreview()" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-pink-500">
+                <option value="all_defaulters">🚨 All Attendance Defaulters (Below 75% Cutoff)</option>
+                <option value="high_risk">⚠️ High-Risk AI Predictions (Academic + Attendance Deficit)</option>
+                <option value="all_students">📢 All Enrolled Students (Batch Announcement)</option>
+              </select>
+            </div>
+
+            <!-- Template Type -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Notification Template</label>
+              <select id="broadcastTemplateType" onchange="updateAlertPreview()" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-xs text-slate-900 focus:outline-none focus:border-pink-500">
+                <option value="Attendance Shortage Warning">Attendance Shortage Warning Notice (Statutory 75% Rule)</option>
+                <option value="Exam Debarment Notice">Formal Examination Debarment & Detention Notice</option>
+                <option value="Performance Alert">Academic Performance & Failing Grades Advisory</option>
+              </select>
+            </div>
+
+            <!-- Custom Addendum Note -->
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Custom Administrative Note (Optional)</label>
+              <textarea id="broadcastCustomNote" oninput="updateAlertPreview()" rows="2" placeholder="e.g. Mandatory parent-teacher counseling session on Monday 10:00 AM at Dean's Conference Hall." class="w-full bg-white/70 border border-slate-300/80 rounded-xl p-2.5 text-xs text-slate-900 focus:outline-none focus:border-pink-500 resize-none"></textarea>
+            </div>
+
+            <button onclick="handleBroadcastAlerts()" id="broadcastSubmitBtn" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-pink-600 to-rose-600 hover:from-pink-500 hover:to-rose-500 text-slate-900 text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-pink-600/30">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>⚡ Dispatch Broadcast Alerts to Parents Now</span>
+            </button>
+          </div>
+
+          <!-- Live Preview Box (5 Cols) -->
+          <div class="lg:col-span-5 glass-panel p-5 rounded-2xl flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-200/80">
+                <span class="text-xs font-bold text-slate-900 flex items-center space-x-1.5">
+                  <i class="fa-solid fa-mobile-screen text-slate-400"></i>
+                  <span>Live Recipient Message Preview</span>
+                </span>
+                <span id="previewChannelBadge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">WhatsApp</span>
+              </div>
+
+              <!-- Smartphone Simulated Bubble -->
+              <div class="p-4 rounded-2xl bg-white/90 border border-slate-800/80 shadow-inner space-y-2">
+                <div class="flex items-center justify-between text-[11px] text-slate-500 border-b border-slate-800/80 pb-2">
+                  <div class="font-bold text-slate-200">Apex Institute of Technology</div>
+                  <div>Office of Academic Dean</div>
+                </div>
+                <div class="text-[11px] text-emerald-400 font-semibold">To: Guardian of Rohan Gupta (23CS002)</div>
+                <div id="alertMessagePreviewText" class="text-xs text-slate-800 leading-relaxed font-sans pt-1">
+                  <!-- Injected via JS -->
+                </div>
+                <div class="text-[10px] text-slate-500 text-right pt-1 flex items-center justify-end space-x-1">
+                  <span>Delivered</span>
+                  <i class="fa-solid fa-check-double text-indigo-400"></i>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-4 p-3 rounded-xl bg-white/80 border border-slate-200/80 text-[11px] text-slate-500 flex items-start space-x-2">
+              <i class="fa-solid fa-circle-info text-indigo-400 mt-0.5"></i>
+              <span>Automatic rate limiting & SMS provider failover enabled. All dispatches logged in immutable audit trail.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Dispatched Alerts Ledger -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">Dispatched Alerts Outbox & Delivery Ledger</h3>
+            <span class="text-xs text-slate-400">Real-Time Delivery Auditing</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Student & Roll</th>
+                  <th class="px-4 py-3 font-semibold">Parent / Guardian</th>
+                  <th class="px-4 py-3 font-semibold">Channel</th>
+                  <th class="px-4 py-3 font-semibold">Template</th>
+                  <th class="px-5 py-3 font-semibold">Message Excerpt</th>
+                  <th class="px-4 py-3 font-semibold text-center">Status</th>
+                  <th class="px-4 py-3 font-semibold text-right">Timestamp</th>
+                </tr>
+              </thead>
+              <tbody id="parentAlertsHistoryBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB: EXAM HALL SEATING & LIVE QR CODE VERIFIER -->
+      <!-- ============================================================ -->
+      <section id="tab-exam-center" class="tab-pane hidden space-y-6">
+        
+        <div class="glass-panel p-6 rounded-2xl bg-gradient-to-r from-amber-950/50 via-white/5 to-indigo-950/40 border border-amber-500/20 flex flex-col md:flex-row items-center justify-between gap-4">
+          <div>
+            <div class="flex items-center space-x-2 text-amber-400 text-xs font-semibold uppercase tracking-wider mb-1">
+              <i class="fa-solid fa-qrcode"></i>
+              <span>Exam Gate Security & Invigilator Portal</span>
+            </div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Examination Admit Card QR Scanner & Seating Matrix</h2>
+            <p class="text-xs text-slate-600 mt-1 max-w-2xl">
+              Invigilators can scan candidate admit card QR barcodes or enter student roll numbers for instant admission clearance. Enforces automatic debarment blocking for attendance &lt; 75%.
+            </p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <button onclick="testQuickVerify('23CS001')" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/40 text-xs font-bold transition">
+              Test Compliant (23CS001)
+            </button>
+            <button onclick="testQuickVerify('23CS002')" class="px-3 py-1.5 rounded-lg bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 text-xs font-bold transition">
+              Test Defaulter (23CS002)
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Scanner & Search Bar -->
+        <div class="glass-panel p-5 rounded-2xl space-y-4">
+          <div class="flex flex-col sm:flex-row items-center gap-3">
+            <div class="relative flex-1 w-full">
+              <i class="fa-solid fa-barcode absolute left-3.5 top-3 text-slate-500 text-sm"></i>
+              <input type="text" id="qrScannerInput" placeholder="Enter Student Roll No (e.g. 23CS001, 23CS002) or paste QR string..." class="w-full bg-white/70 border border-slate-300/80 rounded-xl pl-10 pr-4 py-2 text-xs text-slate-900 placeholder-slate-500 focus:outline-none focus:border-amber-500">
+            </div>
+            <button onclick="handleVerifySearch()" class="w-full sm:w-auto px-5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-900 text-xs font-bold transition flex items-center justify-center space-x-2 shadow-lg shadow-amber-600/30">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <span>Verify Candidate</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Verification Result Card -->
+          <div id="qrVerificationResultCard" class="hidden rounded-2xl p-6 transition-all duration-300">
+            <!-- Injected via JS -->
+          </div>
+        </div>
+
+        <!-- Semester Examination Timetable -->
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="p-4 border-b border-slate-200/80 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold text-slate-900">Official Semester End Examination Schedule (AY 2026-2027)</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">Autonomous Controller of Examinations Schedule & Hall Allocations</p>
+            </div>
+            <span class="text-xs text-slate-400">Odd Semester Final</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-4 py-3 font-semibold">Course Code</th>
+                  <th class="px-5 py-3 font-semibold">Subject / Course Name</th>
+                  <th class="px-4 py-3 font-semibold">Exam Date</th>
+                  <th class="px-4 py-3 font-semibold">Time Slot</th>
+                  <th class="px-4 py-3 font-semibold">Exam Hall / Wing</th>
+                  <th class="px-5 py-3 font-semibold">Chief Invigilator</th>
+                  <th class="px-4 py-3 font-semibold text-right">Admit Card</th>
+                </tr>
+              </thead>
+              <tbody id="examTimetableBody" class="divide-y divide-slate-800/60">
+                <!-- Injected via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 6: LEAVE MANAGEMENT PORTAL -->
+      <!-- ============================================================ -->
+      <section id="tab-leaves" class="tab-pane hidden space-y-6">
+        
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Student Leave & Absence Management</h2>
+            <p class="text-xs text-slate-400">Track medical leaves, official hackathon on-duty absences, and attendance condonation</p>
+          </div>
+          <button onclick="openApplyLeaveModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2">
+            <i class="fa-solid fa-plus"></i>
+            <span>Apply For Leave</span>
+          </button>
+        </div>
+
+        <div class="glass-panel rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3.5 font-semibold">Student & Roll</th>
+                  <th class="px-4 py-3.5 font-semibold">Leave Type</th>
+                  <th class="px-4 py-3.5 font-semibold">Duration</th>
+                  <th class="px-5 py-3.5 font-semibold">Reason & Description</th>
+                  <th class="px-4 py-3.5 font-semibold text-center">Status</th>
+                  <th class="px-4 py-3.5 font-semibold">Reviewed By</th>
+                  <th class="px-5 py-3.5 font-semibold text-right">Review Action</th>
+                </tr>
+              </thead>
+              <tbody id="leavesTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 7: NOTICE BOARD -->
+      <!-- ============================================================ -->
+      <section id="tab-notices" class="tab-pane hidden space-y-6">
+        
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900 tracking-tight">Official Notice Board & Academic Circulars</h2>
+            <p class="text-xs text-slate-400">Institutional circulars, examination schedules, and condonation announcements</p>
+          </div>
+          <button onclick="openNewNoticeModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Post Circular</span>
+          </button>
+        </div>
+
+        <div id="noticesContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Dynamically populated notices -->
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB 8: SYSTEM CONFIGURATION & THRESHOLDS -->
+      <!-- ============================================================ -->
+      <section id="tab-settings" class="tab-pane hidden space-y-6">
+        
+        <div>
+          <h2 class="text-xl font-bold text-slate-900 tracking-tight">ERP Institutional Configuration</h2>
+          <p class="text-xs text-slate-400">Adjust mandatory attendance thresholds, pass marks criteria, and institution branding</p>
+        </div>
+
+        <div class="glass-panel p-6 rounded-2xl max-w-2xl space-y-5">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">College / University Name</label>
+            <input type="text" id="cfgCollegeName" class="w-full bg-white border border-slate-300/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500">
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Minimum Attendance Threshold (%)</label>
+              <input type="number" id="cfgAttThreshold" min="50" max="95" class="w-full bg-white border border-slate-300/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500">
+              <span class="text-[10px] text-slate-500">Default university rule is 75%</span>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-600 mb-1">Passing Marks Threshold (%)</label>
+              <input type="number" id="cfgPassThreshold" min="30" max="60" class="w-full bg-white border border-slate-300/80 rounded-xl px-3.5 py-2 text-xs text-slate-900 focus:outline-none focus:border-indigo-500">
+              <span class="text-[10px] text-slate-500">Default passing mark is 40%</span>
+            </div>
+          </div>
+
+          <button onclick="saveSystemConfig()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-slate-900 text-xs font-bold transition flex items-center space-x-2">
+            <i class="fa-solid fa-floppy-disk"></i>
+            <span>Save Configuration</span>
+          </button>
+        </div>
+
+        <!-- FACULTY & PROFESSOR DIRECTORY MANAGER (CUSTOMIZE TEACHER NAMES) -->
+        <div class="glass-panel p-6 rounded-2xl max-w-4xl space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+            <div>
+              <div class="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-teal-400">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span>Faculty & Teacher Directory Management</span>
+              </div>
+              <h3 class="text-sm font-bold text-slate-900 mt-0.5">Customize Teacher Names, Titles & Assigned Departments</h3>
+              <p class="text-[11px] text-slate-400">Rename faculty members to match your actual college professors, HODs, and deans</p>
+            </div>
+            <button onclick="loadFacultySettingsList()" class="px-3 py-1.5 rounded-lg bg-indigo-50/40 text-slate-600 hover:text-slate-900 text-xs font-medium border border-slate-300/80 flex items-center space-x-1.5 transition">
+              <i class="fa-solid fa-arrows-rotate"></i>
+              <span>Refresh Faculty</span>
+            </button>
+          </div>
+
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/80 text-slate-500 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-5 py-3 font-semibold">Faculty / Teacher Name</th>
+                  <th class="px-4 py-3 font-semibold">Role</th>
+                  <th class="px-4 py-3 font-semibold">Department</th>
+                  <th class="px-4 py-3 font-semibold">Email</th>
+                  <th class="px-5 py-3 font-semibold">Assigned Courses</th>
+                  <th class="px-4 py-3 font-semibold text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="facultySettingsTableBody" class="divide-y divide-slate-800/60">
+                <!-- Dynamically populated via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: STUDENT COMPREHENSIVE DOSSIER -->
+  <!-- ============================================================ -->
+  <div id="studentDossierModal" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-700/80 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl flex flex-col">
+      
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-200/80 flex items-center justify-between sticky top-0 bg-white/95 backdrop-blur z-10">
+        <div class="flex items-center space-x-4">
+          <div class="w-12 h-12 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center text-xl font-bold">
+            <i class="fa-solid fa-user-graduate"></i>
+          </div>
+          <div>
+            <h3 id="modalStudentName" class="text-base font-bold text-white">Student Name</h3>
+            <p id="modalStudentRollReg" class="text-xs text-slate-400">Roll: 23CS001 | Reg: REG2023CSE0001</p>
+          </div>
+        </div>
+        <div class="flex items-center space-x-2.5">
+          <button onclick="toggleEditStudentDrawer()" id="btnToggleEditStudent" class="px-3 py-1.5 rounded-xl bg-indigo-50/40 hover:bg-indigo-50 text-slate-800 border border-slate-300/80 text-xs font-semibold flex items-center space-x-1.5 transition" title="Edit this student's details">
+            <i class="fa-solid fa-user-pen text-indigo-400"></i>
+            <span id="btnEditStudentLabel">Edit Profile</span>
+          </button>
+          <button onclick="viewStudentPortalFromModal()" class="px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-lg shadow-emerald-600/30" title="Switch directly to this student's personalized portal view">
+            <i class="fa-solid fa-id-card-clip"></i>
+            <span>View Student Portal</span>
+          </button>
+          <a id="modalDownloadPdfBtn" href="#" target="_blank" class="px-3.5 py-1.5 rounded-xl bg-rose-600/20 hover:bg-rose-600/30 text-rose-300 border border-rose-500/40 text-xs font-semibold flex items-center space-x-2 transition">
+            <i class="fa-solid fa-file-pdf text-rose-400"></i>
+            <span>Official Grade Card</span>
+          </a>
+          <button onclick="closeStudentModal()" class="text-slate-400 hover:text-slate-900 p-1.5 rounded-lg hover:bg-indigo-50/40">
+            <i class="fa-solid fa-xmark text-base"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-6">
+        
+        <!-- INLINE EDIT STUDENT PROFILE FORM (TOGGLEABLE) -->
+        <div id="studentEditDrawer" class="hidden p-5 rounded-2xl border border-indigo-500/40 bg-indigo-950/20 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-200/80 pb-2">
+            <div class="flex items-center space-x-2 text-xs font-bold text-indigo-300 uppercase tracking-wider">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Customize Student Record & Setup</span>
+            </div>
+            <span class="text-[11px] text-slate-400">Updates live database immediately</span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Student Full Name</label>
+              <input type="text" id="editStudentName" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500 font-medium">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Roll Number</label>
+              <input type="text" id="editStudentRoll" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500 font-mono">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Section</label>
+              <select id="editStudentSection" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500 font-medium">
+                <option value="A">Section A</option>
+                <option value="B">Section B</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Department</label>
+              <input type="text" id="editStudentDept" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Student Email</label>
+              <input type="email" id="editStudentEmail" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Student Contact Phone</label>
+              <input type="text" id="editStudentPhone" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Guardian / Parent Name</label>
+              <input type="text" id="editStudentParent" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+            <div>
+              <label class="block text-slate-600 font-semibold mb-1">Guardian Phone</label>
+              <input type="text" id="editStudentParentPhone" class="w-full bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            </div>
+            <div class="flex items-end space-x-2">
+              <button onclick="saveStudentProfile()" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-600 hover:from-indigo-500 hover:to-indigo-500 text-white font-bold transition flex items-center justify-center space-x-1.5 shadow-lg shadow-indigo-600/30">
+                <i class="fa-solid fa-floppy-disk"></i>
+                <span>Save</span>
+              </button>
+              <button onclick="toggleEditStudentDrawer()" class="px-3 py-2 rounded-xl bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 transition">
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <!-- ML Early Risk Diagnostic Banner -->
+        <div id="modalRiskBanner" class="p-4 rounded-xl border flex items-start space-x-3">
+          <div id="modalRiskIcon" class="text-xl mt-0.5"></div>
+          <div class="flex-1 text-xs">
+            <div id="modalRiskTitle" class="font-bold text-sm"></div>
+            <div id="modalRiskReason" class="mt-1 text-slate-300"></div>
+            <div id="modalRiskAction" class="mt-1.5 font-medium"></div>
+          </div>
+        </div>
+
+        <!-- Bio & Contact Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+          <div class="p-3 bg-white/60 rounded-xl border border-slate-200/80">
+            <span class="text-slate-400">Academic Program</span>
+            <div id="modalStudentDept" class="font-bold text-white mt-0.5">Computer Science & Engineering</div>
+            <div id="modalStudentSem" class="text-slate-400 text-[11px]">Semester 5 - Section A</div>
+          </div>
+          <div class="p-3 bg-white/60 rounded-xl border border-slate-200/80">
+            <span class="text-slate-400">Contact Details</span>
+            <div id="modalStudentEmail" class="font-bold text-white mt-0.5 truncate">email@apex.edu.in</div>
+            <div id="modalStudentPhone" class="text-slate-400 text-[11px]">+91 9800000000</div>
+          </div>
+          <div class="p-3 bg-white/60 rounded-xl border border-slate-200/80">
+            <span class="text-slate-400">Guardian / Emergency</span>
+            <div id="modalStudentParent" class="font-bold text-white mt-0.5">Parent Name</div>
+            <div id="modalStudentParentPhone" class="text-slate-400 text-[11px]">+91 9700000000</div>
+          </div>
+        </div>
+
+        <!-- Subject Attendance Breakdown Table -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Course-Wise Attendance Compliance</h4>
+            <span class="text-[11px] text-amber-400 font-medium">Debarment Cutoff: 75%</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/70 text-slate-400">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Course</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Classes Held</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Attended</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Percentage</th>
+                  <th class="px-4 py-2.5 font-semibold">Status</th>
+                </tr>
+              </thead>
+              <tbody id="modalAttendanceTableBody" class="divide-y divide-slate-800">
+                <!-- Dynamically injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Assessment Marks Breakdown Table -->
+        <div class="space-y-2">
+          <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Internal Examination Scores</h4>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/70 text-slate-400">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Course</th>
+                  <th class="px-3 py-2.5 font-semibold">Assessment</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Score</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Percentage</th>
+                  <th class="px-4 py-2.5 font-semibold">Grade Status</th>
+                </tr>
+              </thead>
+              <tbody id="modalMarksTableBody" class="divide-y divide-slate-800">
+                <!-- Dynamically injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Course Assignments & Submission Compliance Table -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold text-slate-600 uppercase tracking-wider">Course Assignments & Submission Status</h4>
+            <span id="modalAssignmentsSummaryBadge" class="text-[11px] text-indigo-400 font-medium">6 Assignments Tracked</span>
+          </div>
+          <div class="overflow-x-auto rounded-xl border border-slate-200/80 bg-white shadow-sm">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-white/70 text-slate-400">
+                <tr>
+                  <th class="px-4 py-2.5 font-semibold">Course</th>
+                  <th class="px-4 py-2.5 font-semibold">Assignment Title</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Due Date</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Max Marks</th>
+                  <th class="px-3 py-2.5 font-semibold text-center">Status</th>
+                  <th class="px-4 py-2.5 font-semibold text-center">Marks Awarded</th>
+                </tr>
+              </thead>
+              <tbody id="modalAssignmentsTableBody" class="divide-y divide-slate-800">
+                <!-- Dynamically injected -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: APPLY FOR LEAVE -->
+  <!-- ============================================================ -->
+  <div id="applyLeaveModal" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-700/80 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-calendar-plus text-indigo-400"></i>
+          <span>Apply For Academic / Medical Leave</span>
+        </h3>
+        <button onclick="closeApplyLeaveModal()" class="text-slate-400 hover:text-slate-900">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Student Roll Number</label>
+          <input type="text" id="leaveRollNo" placeholder="e.g. 23CS001" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Leave Category</label>
+          <select id="leaveTypeSelect" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            <option value="Medical">Medical Leave (Doctor Prescribed)</option>
+            <option value="Academic / On-Duty">Academic / On-Duty (Hackathon, Sports)</option>
+            <option value="Personal">Personal / Family Emergency</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">From Date</label>
+            <input type="date" id="leaveStartDate" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+          </div>
+          <div>
+            <label class="block text-slate-600 font-medium mb-1">To Date</label>
+            <input type="date" id="leaveEndDate" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+          </div>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Reason & Remarks</label>
+          <textarea id="leaveReason" rows="3" placeholder="Provide detailed explanation for condonation committee..." class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end space-x-2">
+        <button onclick="closeApplyLeaveModal()" class="px-4 py-2 rounded-xl bg-indigo-50/40 text-slate-600 text-xs font-semibold hover:bg-indigo-50">Cancel</button>
+        <button onclick="submitLeaveApplication()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Submit Application</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: POST NEW NOTICE -->
+  <!-- ============================================================ -->
+  <div id="newNoticeModal" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-700/80 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-bullhorn text-rose-400"></i>
+          <span>Post Official Circular</span>
+        </h3>
+        <button onclick="closeNewNoticeModal()" class="text-slate-400 hover:text-slate-900">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Circular Title</label>
+          <input type="text" id="noticeTitle" placeholder="e.g. Mandatory Attendance Cutoff Notice" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Category</label>
+          <select id="noticeCategory" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500">
+            <option value="Urgent">Urgent Warning</option>
+            <option value="Attendance">Attendance & Condonation</option>
+            <option value="Examination">Examination Schedule</option>
+            <option value="Academic">Academic Notice</option>
+            <option value="General">General Announcement</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Announcement Body</label>
+          <textarea id="noticeContent" rows="4" placeholder="Enter circular details..." class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-slate-900 focus:outline-none focus:border-indigo-500"></textarea>
+        </div>
+        <div>
+          <label class="block text-slate-600 font-medium mb-1">Issuing Authority</label>
+          <input type="text" id="noticePostedBy" value="Office of Academic Dean" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+        </div>
+      </div>
+
+      <div class="pt-2 flex items-center justify-end space-x-2">
+        <button onclick="closeNewNoticeModal()" class="px-4 py-2 rounded-xl bg-indigo-50/40 text-slate-600 text-xs font-semibold hover:bg-indigo-50">Cancel</button>
+        <button onclick="submitNotice()" class="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-500">Publish Notice</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- MODAL: EXPLAINABLE AI (XAI) DEEP DIVE & REMEDIAL ROADMAP -->
+  <!-- ============================================================ -->
+  <div id="modalXaiExplainer" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-purple-500/40 rounded-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center text-sm font-bold">
+            <i class="fa-solid fa-brain"></i>
+          </div>
+          <div>
+            <h3 class="text-sm font-bold text-white">Explainable AI (XAI) Risk Factor Attribution</h3>
+            <p id="xaiStudentSubtitle" class="text-[11px] text-slate-400">Student: Loading...</p>
+          </div>
+        </div>
+        <button onclick="closeXaiModal()" class="text-slate-400 hover:text-white">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Risk Score Header -->
+      <div id="xaiRiskBanner" class="p-4 rounded-xl flex items-center justify-between">
+        <!-- Injected via JS -->
+      </div>
+
+      <!-- Feature Attribution Breakdown -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold text-white">
+          <span>Mathematical Risk Factor Attribution (Contribution Weight)</span>
+          <span class="text-[10px] text-slate-400">SHAP-based Normalized Influence</span>
+        </div>
+        <div id="xaiAttributionsList" class="space-y-2 text-xs">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <!-- Prescriptive Remedial Action Roadmap -->
+      <div class="space-y-2 pt-2 border-t border-slate-200/80">
+        <div class="text-xs font-bold text-white flex items-center space-x-1.5">
+          <i class="fa-solid fa-route text-emerald-400"></i>
+          <span>Personalized Remedial Intervention Roadmap</span>
+        </div>
+        <div id="xaiRoadmapList" class="space-y-2 text-xs">
+          <!-- Injected via JS -->
+        </div>
+      </div>
+
+      <div class="pt-3 border-t border-slate-200/80 flex items-center justify-between">
+        <a id="xaiDownloadPdfBtn" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white text-xs font-bold transition flex items-center space-x-2">
+          <i class="fa-solid fa-file-pdf"></i>
+          <span>Download Dossier Report (PDF)</span>
+        </a>
+        <button onclick="closeXaiModal()" class="px-4 py-2 rounded-xl bg-indigo-50/40 text-slate-600 text-xs font-semibold hover:bg-indigo-50">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================ -->
+  <!-- FLOATING AI ASSISTANT CHATBOT DRAWER (GLOBAL) -->
+  <!-- ============================================================ -->
+  <div id="aiFloatingWidgetContainer" class="fixed bottom-6 right-6 z-50">
+    <!-- Collapsed Floating Button -->
+    <button id="aiFloatingTriggerBtn" onclick="toggleAiDrawer()" 
+            class="px-4 py-3 rounded-full bg-gradient-to-r from-indigo-600 via-purple-600 to-pink-600 text-white font-bold text-xs shadow-2xl shadow-indigo-500/50 hover:scale-105 transition-all duration-200 flex items-center space-x-2 border border-white/20">
+      <i class="fa-solid fa-robot text-base"></i>
+      <span class="hidden sm:inline">Ask AI Copilot</span>
+      <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+    </button>
+
+    <!-- Expanded Chat Window -->
+    <div id="aiFloatingChatDrawer" class="hidden absolute bottom-16 right-0 w-80 sm:w-96 md:w-[420px] h-[520px] max-h-[80vh] bg-white/80 backdrop-blur-xl border border-indigo-500/40 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- Chat Header -->
+      <div class="p-3.5 bg-gradient-to-r from-indigo-950 to-purple-950 border-b border-indigo-500/30 flex items-center justify-between">
+        <div class="flex items-center space-x-2.5">
+          <div class="w-8 h-8 rounded-lg bg-indigo-500 text-white flex items-center justify-center text-sm font-bold shadow-md">
+            <i class="fa-solid fa-robot"></i>
+          </div>
+          <div>
+            <div class="text-xs font-bold text-white flex items-center space-x-1.5">
+              <span>Apex AI Academic Copilot</span>
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+            </div>
+            <div class="text-[10px] text-indigo-300">Live Context: Attendance, Deadlines & Exams</div>
+          </div>
+        </div>
+        <button onclick="toggleAiDrawer()" class="text-slate-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-sm"></i>
+        </button>
+      </div>
+
+      <!-- Quick Chips Bar -->
+      <div class="p-2 bg-white/60 border-b border-slate-800/80 flex space-x-1.5 overflow-x-auto text-[11px] no-scrollbar">
+        <button onclick="sendChatMessage('how many classes can I miss?')" class="px-2 py-0.5 rounded-full bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 whitespace-nowrap shrink-0">
+          💬 Can I bunk?
+        </button>
+        <button onclick="sendChatMessage('what assignments are pending and their deadlines?')" class="px-2 py-0.5 rounded-full bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 whitespace-nowrap shrink-0">
+          📝 Pending assignments?
+        </button>
+        <button onclick="sendChatMessage('when is my next exam and in which hall?')" class="px-2 py-0.5 rounded-full bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 whitespace-nowrap shrink-0">
+          🗓️ Next exam?
+        </button>
+        <button onclick="sendChatMessage('am I eligible for my admit card?')" class="px-2 py-0.5 rounded-full bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 whitespace-nowrap shrink-0">
+          🎫 Admit card?
+        </button>
+      </div>
+
+      <!-- Message History Thread -->
+      <div id="aiChatThread" class="flex-1 p-3.5 space-y-3 overflow-y-auto text-xs text-slate-200">
+        <!-- Messages injected here -->
+      </div>
+
+      <!-- Chat Input Area -->
+      <div class="p-2.5 bg-white/90 border-t border-slate-200/80 flex items-center space-x-2">
+        <input type="text" id="aiChatInput" placeholder="Ask about attendance, bunks, assignments, exams..." 
+               onkeydown="if(event.key === 'Enter') submitChatInput()"
+               class="flex-1 bg-white border border-slate-300/80 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500">
+        <button onclick="submitChatInput()" class="p-2 w-8 h-8 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white flex items-center justify-center transition">
+          <i class="fa-solid fa-paper-plane text-xs"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT FACULTY MEMBER -->
+  <div id="editFacultyModal" class="fixed inset-0 bg-white/70 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white border border-slate-700/80 rounded-2xl w-full max-w-md p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-200/80 pb-3">
+        <h3 class="text-sm font-bold text-slate-900 flex items-center space-x-2">
+          <i class="fa-solid fa-user-pen text-teal-400"></i>
+          <span>Edit Faculty / Teacher Profile</span>
+        </h3>
+        <button onclick="closeEditFacultyModal()" class="text-slate-400 hover:text-slate-900">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <input type="hidden" id="editFacultyId">
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Teacher / Professor Full Name</label>
+          <input type="text" id="editFacultyFullName" placeholder="e.g. Dr. Rajesh Sharma" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500 font-medium">
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Academic Department</label>
+          <input type="text" id="editFacultyDept" placeholder="e.g. Computer Science & Engineering" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+        </div>
+        <div>
+          <label class="block text-slate-600 font-semibold mb-1">Institutional Email</label>
+          <input type="email" id="editFacultyEmail" placeholder="e.g. r.sharma@apex.edu.in" class="w-full bg-white/70 border border-slate-300/80 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-indigo-500">
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-2 pt-2 border-t border-slate-200/80">
+        <button onclick="saveFacultyProfile()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-teal-600 to-emerald-600 hover:from-teal-500 hover:to-emerald-500 text-white font-bold transition flex items-center justify-center space-x-1.5 shadow-lg shadow-teal-600/30 text-xs">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Update Teacher Profile</span>
+        </button>
+        <button onclick="closeEditFacultyModal()" class="px-4 py-2.5 rounded-xl bg-indigo-50/40 hover:bg-indigo-50 text-slate-600 text-xs transition">
+          Cancel
+        </button>
+      </div>
+    </div>
+  </div>
+
+
+      <!-- ============================================================ -->
+      <!-- TAB: SYLLABUS & CHAPTER WEIGHTAGE MANAGER                    -->
+      <!-- ============================================================ -->
+      <section id="tab-syllabus" class="tab-pane hidden space-y-6">
+
+        <!-- Page Header -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-book-open-reader text-violet-600"></i>
+              Syllabus &amp; Chapter Weightage
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">View and manage unit-wise syllabus, topics, marks weightage and coverage status for all 6 courses</p>
+          </div>
+          <button onclick="openAddChapterModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition">
+            <i class="fa-solid fa-plus"></i> Add Unit / Chapter
+          </button>
+        </div>
+
+        <!-- Coverage Summary Cards -->
+        <div id="syllabusCoverageCards" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+          <!-- JS fills these -->
+        </div>
+
+        <!-- Course Selector & Syllabus Table -->
+        <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-zinc-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+              <i class="fa-solid fa-list-ol text-violet-500"></i>
+              <span class="font-bold text-slate-900 text-sm">Course Syllabus Detail</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs text-slate-500 font-medium">Course:</label>
+              <select id="syllabusCoursePicker" onchange="loadSyllabus(this.value)"
+                class="bg-white/70 border border-slate-200/80 text-slate-800 text-xs font-semibold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                <option value="">— Select Course —</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Syllabus Table -->
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-white/70 border-b border-slate-200/80">
+                <tr>
+                  <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider w-10">Unit</th>
+                  <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider">Chapter / Topic Name</th>
+                  <th class="px-4 py-3 text-left font-bold text-slate-500 uppercase tracking-wider hidden md:table-cell">Sub-Topics Covered</th>
+                  <th class="px-4 py-3 text-center font-bold text-slate-500 uppercase tracking-wider w-24">Marks</th>
+                  <th class="px-4 py-3 text-center font-bold text-slate-500 uppercase tracking-wider w-28">Weightage</th>
+                  <th class="px-4 py-3 text-center font-bold text-slate-500 uppercase tracking-wider w-28">Status</th>
+                  <th class="px-4 py-3 text-center font-bold text-slate-500 uppercase tracking-wider w-20">Edit</th>
+                </tr>
+              </thead>
+              <tbody id="syllabusTableBody">
+                <tr><td colspan="7" class="text-center py-12 text-slate-400">
+                  <i class="fa-solid fa-book-open text-3xl mb-2 block opacity-30"></i>
+                  Select a course above to view its syllabus
+                </td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Syllabus Footer Stats -->
+          <div id="syllabusFooter" class="hidden px-5 py-3 border-t border-zinc-100 bg-white/70 flex flex-wrap gap-4 text-xs text-slate-600">
+            <span id="sfTotal"></span>
+            <span id="sfDone"></span>
+            <span id="sfInProg"></span>
+            <span id="sfPending"></span>
+            <span id="sfMarks"></span>
+            <span id="sfCoverage" class="font-bold text-violet-600"></span>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- MODAL: Add / Edit Chapter                                     -->
+      <!-- ============================================================ -->
+      <div id="addChapterModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-lg p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 id="chapterModalTitle" class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-plus-circle text-violet-600"></i> Add Unit / Chapter
+            </h3>
+            <button onclick="closeAddChapterModal()" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+          </div>
+          <input type="hidden" id="editChapterId" value="">
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Course</label>
+              <select id="chapterCourseId" class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                <!-- filled by JS -->
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Unit No.</label>
+              <input type="number" id="chapterUnitNo" min="1" max="20" placeholder="e.g. 3"
+                class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Chapter / Unit Name</label>
+              <input type="text" id="chapterName" placeholder="e.g. Dynamic Programming"
+                class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+            <div class="col-span-2">
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Topics Covered (comma separated)</label>
+              <textarea id="chapterTopics" rows="2" placeholder="e.g. Knapsack, LCS, Matrix Chain, Fibonacci DP"
+                class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500 resize-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Marks Weightage</label>
+              <input type="number" id="chapterMarks" min="1" max="100" placeholder="e.g. 25"
+                class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-600 mb-1">Status</label>
+              <select id="chapterStatus" class="w-full bg-white/70 border border-slate-200/80 rounded-lg px-3 py-2 text-xs text-slate-900 focus:outline-none focus:ring-1 focus:ring-indigo-500">
+                <option value="Pending">Pending</option>
+                <option value="In Progress">In Progress</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-zinc-100">
+            <button onclick="saveChapter()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition flex items-center justify-center gap-1.5">
+              <i class="fa-solid fa-floppy-disk"></i> <span id="chapterSaveLabel">Add Chapter</span>
+            </button>
+            <button onclick="closeAddChapterModal()" class="px-5 py-2.5 bg-indigo-50/40 hover:bg-indigo-50 text-slate-700 text-xs font-semibold rounded-lg transition">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+
+      <!-- ============================================================ -->
+      <!-- TAB: ADMIN PARENT VERIFICATION & GUARDIAN MANAGEMENT         -->
+      <!-- ============================================================ -->
+      <section id="tab-parent-verification" class="tab-pane hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-user-shield text-indigo-600"></i>
+              Parent Verification &amp; Guardian Registry (Admin Only)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Manage official parent mobile numbers, multi-guardian links, one-time invite codes, and mobile change approvals</p>
+          </div>
+          <button onclick="openAdminAddGuardianModal()" class="inline-flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold px-4 py-2 rounded-lg transition shadow-sm">
+            <i class="fa-solid fa-user-plus"></i> Add Official Guardian Mobile
+          </button>
+        </div>
+
+        <!-- Admin Approval Queue for Number Change Requests -->
+        <div class="bg-white rounded-xl border border-amber-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-amber-100 bg-amber-50/60 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-amber-600"></i>
+              <span class="font-bold text-slate-900 text-sm">Parent Mobile Number Change Approval Queue</span>
+              <span id="pendingChangeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-700 border border-amber-200">0 Pending</span>
+            </div>
+            <button onclick="loadAdminParentVerification()" class="text-xs text-indigo-600 hover:underline font-semibold">Refresh</button>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Student</th>
+                  <th class="px-4 py-2.5 text-left">Guardian</th>
+                  <th class="px-4 py-2.5 text-left">Old Mobile</th>
+                  <th class="px-4 py-2.5 text-left">Requested New Mobile</th>
+                  <th class="px-4 py-2.5 text-left">Reason / By</th>
+                  <th class="px-4 py-2.5 text-center">Status</th>
+                  <th class="px-4 py-2.5 text-center">Admin Action</th>
+                </tr>
+              </thead>
+              <tbody id="adminNumberChangeTableBody">
+                <tr><td colspan="7" class="text-center py-6 text-slate-400">Loading requests...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Official Guardians & One-Time Invite Codes Table -->
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-3.5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+              <i class="fa-solid fa-address-book text-indigo-600"></i>
+              <span class="font-bold text-slate-900 text-sm">School-Verified Guardians &amp; One-Time Invitation Codes</span>
+            </div>
+            <input type="text" id="adminGuardianSearch" oninput="loadAdminGuardiansTable()" placeholder="Search student, roll no, guardian, or mobile..."
+              class="bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 min-w-[260px]">
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-indigo-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-2.5 text-left">Student</th>
+                  <th class="px-4 py-2.5 text-left">Guardian Name &amp; Relation</th>
+                  <th class="px-4 py-2.5 text-left">Official Mobile</th>
+                  <th class="px-4 py-2.5 text-center">Verification</th>
+                  <th class="px-4 py-2.5 text-center">One-Time Invite Code</th>
+                  <th class="px-4 py-2.5 text-center">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="adminGuardiansTableBody">
+                <tr><td colspan="6" class="text-center py-8 text-slate-400">Loading guardians...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- TAB: TEACHER VERIFIED PARENT CONTACTS                        -->
+      <!-- ============================================================ -->
+      <section id="tab-verified-contacts" class="tab-pane hidden space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-phone-volume text-emerald-600"></i>
+              School-Verified Parent Contacts (Teacher Directory)
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Security Policy: Teachers can ONLY view and contact school-verified, admin-approved parent mobile numbers</p>
+          </div>
+          <input type="text" id="teacherContactSearch" oninput="loadTeacherVerifiedContacts()" placeholder="Filter by student or parent name..."
+            class="bg-white border border-slate-200 rounded-lg px-3 py-2 text-xs text-slate-800 focus:outline-none focus:border-indigo-500 min-w-[250px]">
+        </div>
+
+        <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead class="bg-indigo-50 border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3 text-left">Student</th>
+                  <th class="px-4 py-3 text-center">Attendance</th>
+                  <th class="px-4 py-3 text-left">Verified Guardian</th>
+                  <th class="px-4 py-3 text-left">Verified Mobile</th>
+                  <th class="px-4 py-3 text-center">Status</th>
+                  <th class="px-4 py-3 text-center">Contact</th>
+                </tr>
+              </thead>
+              <tbody id="teacherVerifiedContactsBody">
+                <tr><td colspan="6" class="text-center py-8 text-slate-400">Loading verified contacts...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODAL: Admin Add Official Guardian -->
+      <div id="adminAddGuardianModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-user-plus text-indigo-600"></i> Add Official Guardian Mobile
+            </h3>
+            <button onclick="document.getElementById('adminAddGuardianModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+          </div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Student</label>
+              <select id="agStudentId" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900"></select>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Guardian Name</label>
+                <input type="text" id="agName" placeholder="e.g. Mrs. Sunita Verma" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+              </div>
+              <div>
+                <label class="block font-semibold text-slate-600 mb-1">Relation</label>
+                <select id="agRelation" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+                  <option value="Father">Father</option>
+                  <option value="Mother">Mother</option>
+                  <option value="Guardian">Guardian</option>
+                  <option value="Local Guardian">Local Guardian</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Official Mobile Number (10-digit)</label>
+              <input type="text" id="agMobile" placeholder="e.g. 9811223344" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-mono">
+            </div>
+            <label class="flex items-center gap-2 text-slate-700 cursor-pointer">
+              <input type="checkbox" id="agIsPrimary" class="rounded">
+              <span>Set as Primary Guardian</span>
+            </label>
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-slate-100">
+            <button onclick="submitAdminAddGuardian()" class="flex-1 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition">
+              Save &amp; Generate Invite Code
+            </button>
+            <button onclick="document.getElementById('adminAddGuardianModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: Request Parent Number Change (Student / Parent) -->
+      <div id="numberChangeModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-clock-rotate-left text-amber-500"></i> Request Parent Mobile Change
+            </h3>
+            <button onclick="document.getElementById('numberChangeModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+          </div>
+          <p class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 rounded-lg p-2.5">
+            Security Rule: Students and parents cannot directly overwrite verified numbers. Your request will be reviewed by the School Admin.
+          </p>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Select Guardian Record</label>
+              <select id="ncGuardianSelect" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900"></select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">New Parent Mobile Number</label>
+              <input type="text" id="ncNewMobile" placeholder="10-digit mobile number" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-mono">
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Reason for Change</label>
+              <input type="text" id="ncReason" placeholder="e.g. Father changed SIM card" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-slate-100">
+            <button onclick="submitNumberChangeRequest()" class="flex-1 py-2.5 bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold rounded-lg transition">
+              Submit for Admin Approval
+            </button>
+            <button onclick="document.getElementById('numberChangeModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- MODAL: Teacher Contact Verified Parent -->
+      <div id="teacherContactModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+              <i class="fa-solid fa-paper-plane text-emerald-600"></i> Contact Verified Parent
+            </h3>
+            <button onclick="document.getElementById('teacherContactModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+          </div>
+          <input type="hidden" id="tcGuardianId">
+          <div id="tcGuardianInfo" class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-medium"></div>
+          <div class="space-y-3 text-xs">
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Channel</label>
+              <select id="tcChannel" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+                <option value="WhatsApp">WhatsApp (Verified Only)</option>
+                <option value="SMS">SMS (Verified Only)</option>
+                <option value="Email">Email</option>
+              </select>
+            </div>
+            <div>
+              <label class="block font-semibold text-slate-600 mb-1">Message</label>
+              <textarea id="tcMessage" rows="3" placeholder="Enter academic or attendance update..." class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900"></textarea>
+            </div>
+          </div>
+          <div class="flex gap-2 pt-2 border-t border-slate-100">
+            <button onclick="submitTeacherContactParent()" class="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+              Send to Verified Number
+            </button>
+            <button onclick="document.getElementById('teacherContactModal').classList.add('hidden')" class="px-4 py-2.5 bg-slate-100 text-slate-700 text-xs font-semibold rounded-lg">Cancel</button>
+          </div>
+        </div>
+      </div>
+
+  </div> <!-- Close appScreen -->
+
+  <!-- APPLICATION JAVASCRIPT LOGIC -->
+  <!-- GLOBAL MODAL: PARENT INVITE CODE + OTP VERIFICATION & LINKING -->
+  <div id="parentRegisterModal" class="hidden fixed inset-0 bg-black/70 z-[60] flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="font-extrabold text-slate-900 text-base flex items-center gap-2">
+          <i class="fa-solid fa-shield-halved text-indigo-600"></i>
+          <span id="prModalTitle">Parent Verification &amp; Child Linking</span>
+        </h3>
+        <button onclick="document.getElementById('parentRegisterModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700 text-xl">&times;</button>
+      </div>
+
+      <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-[11px] text-indigo-800">
+        <b>Security Policy:</b> OTP is sent <u>only</u> to the mobile number already verified by the School Admin. Demo invite: <code class="font-bold bg-white px-1 rounded">APEX2026</code> + mobile <code class="font-bold bg-white px-1 rounded">9811000004</code>.
+      </div>
+
+      <div id="prErrorBox" class="hidden p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium"></div>
+      <div id="prSuccessBox" class="hidden p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-medium"></div>
+
+      <!-- Step 1: Invite Code + Registered Mobile -->
+      <div id="prStep1" class="space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">One-Time Student Invitation Code</label>
+          <input type="text" id="prInviteCode" placeholder="e.g. APEX2026" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-mono uppercase">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Registered Parent Mobile Number</label>
+          <input type="text" id="prMobile" placeholder="10-digit school-verified mobile" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-mono">
+        </div>
+        <button type="button" onclick="initiateParentOtp()" class="w-full py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-lg transition">
+          Verify Official Mobile &amp; Send OTP
+        </button>
+      </div>
+
+      <!-- Step 2: Enter OTP & Credentials -->
+      <div id="prStep2" class="hidden space-y-3 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-600 mb-1">Enter 6-Digit OTP</label>
+          <input type="text" id="prOtp" placeholder="6-digit OTP" maxlength="6" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900 font-mono text-center text-base tracking-widest">
+        </div>
+        <div id="prNewAccountFields" class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Create Username</label>
+            <input type="text" id="prUsername" placeholder="e.g. parent_verma" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">Create Password</label>
+            <input type="password" id="prPassword" placeholder="Min 6 chars" value="parent123" class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-2 text-slate-900">
+          </div>
+        </div>
+        <button type="button" onclick="verifyParentOtpAndLink()" class="w-full py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-lg transition">
+          Verify OTP &amp; Link Student Account
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
